@@ -7,8 +7,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="ValveCalm">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1317" media="(prefers-color-scheme: dark)">
 
@@ -327,6 +325,7 @@ function beat(ctx,dest,t,p,nb){const[ck,hb]=offs(p);
 let ctx=null,an,lp,out,fade,mbus,busI,nb,pk1,pk2,ng,nsrc=null,noiseOn=false,texOn=false,covOn=false,simOff=false,nextTex=0,texTimer=null,thdOn=false,nextThd=0,thdTimer=null,anti=false,demo=false,playing=false,next=0,timer=null;
 function ensure(){
   if(ctx)return true;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   ctx=new AC();lp=ctx.createBiquadFilter();lp.type='lowpass';out=ctx.createGain();
   fade=ctx.createGain();lp.connect(out).connect(fade).connect(ctx.destination);mbus=ctx.createGain();mbus.connect(out);an=ctx.createAnalyser();an.fftSize=1024;out.connect(an);busI=ctx.createGain();busI.connect(lp);nb=noise(ctx);
@@ -340,7 +339,7 @@ function pinkBuf(ctx){
   const b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=(i<X?raw[i]*(i/X)+raw[n+i]*(1-i/X):raw[i])/pk*0.9;return b}
 function setNoise(on){
-  noiseOn=on;noiseBtn.setAttribute('aria-pressed',on);
+  noiseOn=on;noiseBtn.setAttribute('aria-pressed',on);keepAlive();
   if(!ensure())return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});
   if(on&&!nsrc){nsrc=ctx.createBufferSource();nsrc.buffer=pinkBuf(ctx);nsrc.loop=true;nsrc.connect(pk1);nsrc.start()}
   const now=ctx.currentTime;ng.gain.cancelScheduledValues(now);ng.gain.setValueAtTime(ng.gain.value,now);
@@ -365,8 +364,8 @@ function texTick(t,p){
   const g=ctx.createGain(),a=p.xlvl*2.5*Math.pow(Math.random(),1.5),d=0.0015+Math.random()*0.003;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.0005);g.gain.setTargetAtTime(0,t+0.0005,d);
   s.connect(bp).connect(g).connect(mbus);s.start(t,Math.random()*0.3);s.stop(t+d*6+0.02)}
-function texSched(){const p=P();while(nextTex<ctx.currentTime+0.2){texTick(nextTex,p);nextTex+=-Math.log(1-Math.random())/p.xden}}
-function setTex(on){texOn=on;texBtn.setAttribute('aria-pressed',on);
+function texSched(){const p=P();if(nextTex<ctx.currentTime-0.5)nextTex=ctx.currentTime+0.05;while(nextTex<ctx.currentTime+ahead(0.2)){texTick(nextTex,p);nextTex+=-Math.log(1-Math.random())/p.xden}}
+function setTex(on){texOn=on;texBtn.setAttribute('aria-pressed',on);keepAlive();
   if(!ensure())return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});clearInterval(texTimer);
   if(on){nextTex=ctx.currentTime+0.05;texTimer=setInterval(texSched,40);texSched();wake()}}
 function thud(t,p){
@@ -376,14 +375,32 @@ function thud(t,p){
   const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.value=f;env(og,a*0.8,L/3);o.connect(og).connect(lpf);o.start(t);o.stop(t+att+L*2+0.05);
   const s=ctx.createBufferSource();s.buffer=nb;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=1;
   const ng2=ctx.createGain();env(ng2,a*6,L/3.5);s.connect(bp).connect(ng2).connect(lpf);s.start(t,Math.random()*0.2);s.stop(t+att+L*2+0.05)}
-function thdSched(){const p=P();while(nextThd<ctx.currentTime+0.3){thud(nextThd,p);nextThd+=-Math.log(1-Math.random())/p.uden}}
-function setThd(on){thdOn=on;thdBtn.setAttribute('aria-pressed',on);
+function thdSched(){const p=P();if(nextThd<ctx.currentTime-0.5)nextThd=ctx.currentTime+0.1;while(nextThd<ctx.currentTime+ahead(0.3)){thud(nextThd,p);nextThd+=-Math.log(1-Math.random())/p.uden}}
+function setThd(on){thdOn=on;thdBtn.setAttribute('aria-pressed',on);keepAlive();
   if(!ensure())return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});clearInterval(thdTimer);
   if(on){nextThd=ctx.currentTime+0.1;thdTimer=setInterval(thdSched,60);thdSched();wake()}}
+// ----- keep playing with the screen locked -----
+// When the page is hidden, browsers slow timers down, so schedule sounds further ahead.
+const ahead=s=>document.hidden?Math.max(s,4):s;
+// A silent looping <audio> marks this as media playback, which keeps the audio alive in the
+// background and gives lock-screen play/pause controls.
+let ka=null,lastSet=null;
+function silentWav(){const sr=8000,n=sr,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function keepAlive(){const any=playing||noiseOn||texOn||thdOn,ms='mediaSession' in navigator?navigator.mediaSession:null;try{
+  if(any){if(!ka){ka=new Audio(silentWav());ka.loop=true;ka.setAttribute('playsinline','')}ka.play().catch(()=>{});
+    if(ms){ms.metadata=new MediaMetadata({title:'ValveCalm',artist:'Sleep sounds',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});ms.playbackState='playing'}}
+  else{if(ka)ka.pause();if(ms)ms.playbackState='paused'}}catch(e){}}
+try{if('mediaSession' in navigator){
+  navigator.mediaSession.setActionHandler('pause',()=>{lastSet={n:noiseOn,x:texOn,t:thdOn,b:playing};stopAll()});
+  navigator.mediaSession.setActionHandler('play',()=>{const L=lastSet||{x:true};if(L.n)setNoise(true);if(L.x)setTex(true);if(L.t)setThd(true);if(L.b&&!playing)playBtn.click()})}}catch(e){}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&(playing||noiseOn||texOn||thdOn)){if(ctx.state!=='running')ctx.resume().catch(()=>{});if(ka&&ka.paused)ka.play().catch(()=>{})}});
 let wl=null;function wake(){try{if(!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{wl=w;w.addEventListener('release',()=>wl=null)}).catch(()=>{})}catch(e){}}
 const dot=document.createElement('div');
 function flash(t){beats.push(performance.now()+Math.max(0,(t-ctx.currentTime))*1000);liveStart()}
-function sched(){const p=P();while(next<ctx.currentTime+0.15){emit((d,t)=>beat(ctx,d,t,p,nb),next);flash(next);next+=60/p.bpm*(1+(Math.random()*2-1)*p.vary)}}
+function sched(){const p=P();if(next<ctx.currentTime-0.5)next=ctx.currentTime+0.08;while(next<ctx.currentTime+ahead(0.15)){emit((d,t)=>beat(ctx,d,t,p,nb),next);flash(next);next+=60/p.bpm*(1+(Math.random()*2-1)*p.vary)}}
 const playBtn=document.getElementById('play');
 playBtn.addEventListener('click',()=>{
   if(!ensure())return;
@@ -394,7 +411,7 @@ playBtn.addEventListener('click',()=>{
 const tapBtn=document.getElementById('tap'),noiseBtn=document.getElementById('noiseBtn');
 noiseBtn.addEventListener('click',()=>setNoise(!noiseOn));
 const texBtn=document.getElementById('texBtn'),thdBtn=document.getElementById('thdBtn'),simLayer=document.getElementById('simLayer');
-function syncSim(){simLayer.setAttribute('aria-pressed',playing);}
+function syncSim(){simLayer.setAttribute('aria-pressed',playing);keepAlive();}
 simLayer.addEventListener('click',()=>playBtn.click());
 // tabs
 const tabs=[...document.querySelectorAll('[role=tab]')];

@@ -4,7 +4,7 @@
   "description": "Sleep sounds for mechanical heart valves",
   "start_url": ".",
   "scope": ".",
-  "display": "standalone",
+  "display": "browser",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
