@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ValveCalm</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="ValveCalm">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1317" media="(prefers-color-scheme: dark)">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%20-12%2040%2048%22%3E%3Cpath%20d%3D%22M9%20-7.86C11.10%20-4.50%2011.41%20-2.71%209%20-1.77C6.58%20-2.71%206.90%20-4.50%209%20-7.86Z%20M17%20-10.88C18.80%20-8.00%2019.07%20-6.47%2017%20-5.66C14.93%20-6.47%2015.20%20-8.00%2017%20-10.88Z%20M25%20-6.56C27.10%20-3.20%2027.41%20-1.42%2025%20-0.47C22.59%20-1.42%2022.90%20-3.20%2025%20-6.56Z%20M32.5%20-10.08C34.30%20-7.20%2034.57%20-5.67%2032.5%20-4.86C30.43%20-5.67%2030.70%20-7.20%2032.5%20-10.08Z%22%20fill%3D%22%233b82c4%22/%3E%3Cpath%20d%3D%22M20%2035C8.5%2027%203%2020%203%2013.2%203%208.2%206.9%204.5%2011.6%204.5c3.4%200%206.3%201.9%208.4%204.8%202.1-2.9%205-4.8%208.4-4.8%204.7%200%208.6%203.7%208.6%208.7C37%2020%2031.5%2027%2020%2035Z%22%20fill%3D%22%23c8102e%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M20%2011.5v17.5%22%20/%3E%3Cpath%20d%3D%22M17.4%2013.4l5.2%202.6M17.4%2018.4l5.2%202.6M17.6%2023.4l4.8%202.4%22%20/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical, personal — a tool for one person at night, no drama
+   IDEA: a bedside monitor strip — the click drawn as a trace you tune
+   PICTURE: the live waveform of one heartbeat's clicks, large, with a beat light
+   COLOUR and TYPE: white / deep night, ink, one heart red accent; Public Sans
+   LAYOUT: title, waveform + play, slider grid, copyable summary */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1317);--panel:light-dark(#f3f5f7,#161d23);--ink:light-dark(#14202b,#e8edf1);--mute:light-dark(#5a6874,#9aa7b2);--line:light-dark(#dde3e8,#26313a);--red:light-dark(#c8102e,#ff5a6e);--rain:light-dark(#3b82c4,#7fb6e6);--pink:light-dark(#d6457f,#f28ab6);--bolt:light-dark(#d99a0b,#f2c14e);--trace:light-dark(#14202b,#cfe3ef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 4px;font-weight:700;text-wrap:balance}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:clamp(40px,5.5vw,52px);height:auto;flex:none;transform:translateY(-16%)}
+.sub{margin:0;color:var(--mute);font-size:17px}
+.lede{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.monitor{background:var(--panel);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.fig{position:relative;min-height:120px}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+button{font:inherit;cursor:pointer;border-radius:12px;min-height:44px;padding:10px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tgs{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.tg{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:10px 14px}
+.tg .pl{width:16px;height:16px}
+.tg .pl.off,.tg[aria-pressed=true] .pl.on{display:none}
+.tg[aria-pressed=true] .pl.off{display:block}
+#tap,#play{flex:1 1 0;justify-content:center}
+#tap{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#tap:active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tg .spk{width:17px;height:17px;opacity:.75}
+.tg .spk.on,.tg[aria-pressed=true] .spk.off{display:none}
+.tg[aria-pressed=true] .spk.on{display:block}
+.tmmsg{flex:1 1 100%;color:var(--mute);font-size:14px}
+.tg svg{width:18px;height:18px;flex:none}
+.tg[aria-pressed=true]{--pink:light-dark(#f28ab6,#c2346d);--bolt:light-dark(#f2c14e,#b07800);--rain:light-dark(#7fb6e6,#2a6fb0);--red:light-dark(#ff5a6e,#c8102e)}
+.tabs{display:flex;gap:4px;margin:18px 0 4px;border-bottom:2px solid var(--line)}
+.about{max-width:68ch}
+.about h2{font-size:24px;margin:22px 0 8px}
+.about h3{font-size:18px;margin:20px 0 6px}
+.about p{margin:0 0 10px}
+.about ul,.about ol{margin:0 0 10px;padding-left:22px}
+.about li{margin:6px 0}
+.about .sig{color:var(--mute);font-style:italic}
+.about .sig::before{content:"— "}
+.about .caution{background:var(--panel);border-radius:12px;padding:12px 14px;margin-top:18px;font-size:15px}
+.about .ii{display:inline-flex;width:18px;height:18px;border:1.5px solid var(--mute);border-radius:50%;align-items:center;justify-content:center;font:italic 700 11px/1 Georgia,serif;color:var(--mute);vertical-align:-3px}
+@media(max-width:480px){.tabs button[role=tab]{padding:10px 12px;font-size:17px}}
+.tabs button{border:0;border-radius:10px 10px 0 0;background:transparent;font-size:18px;font-weight:600;color:var(--mute);padding:10px 22px;margin-bottom:-2px;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.panel .lede{margin:16px 0 16px}
+.outsel small{flex:1 1 100%;color:var(--mute);font-size:14px}
+.tg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+[hidden]{display:none!important}
+.outsel{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.outsel>span{font-weight:600}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--line)}.seg button:last-child{border-right:0}
+.seg button[aria-checked=true]{background:var(--red);color:#fff;font-weight:600}
+.tog button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600;border-color:var(--ink)}
+.tog small{flex:1 1 100%;color:var(--mute);font-size:14px}
+.vol{margin-top:18px;max-width:520px}
+.vol .ctl{padding:4px 0}
+.groups{margin-top:22px;border-top:1px solid var(--line)}
+.grp{border-bottom:1px solid var(--line)}
+.grp-h{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:8px 2px;border:0;border-radius:0;background:transparent;color:var(--ink);font-size:19px;font-weight:700;text-align:left}
+.gh{display:inline-flex;align-items:center;gap:10px}
+.gh svg,.subh svg{width:20px;height:20px;flex:none}
+.subh{display:flex;align-items:center;gap:8px;font-size:16px;margin:12px 0 0}
+.mix{padding-bottom:6px}
+#p-profile .subh{margin:22px 0 2px;font-size:18px}
+#p-profile .hint{margin:0 0 10px;color:var(--mute);font-size:14px}
+#p-profile .saved{display:block;min-height:1.4em;margin-top:6px;color:var(--mute);font-size:14px}
+#pasteBox{display:flex;flex-direction:column;gap:8px;margin-top:10px}#pasteBox[hidden]{display:none}
+.filebtn{cursor:pointer}
+.mix .mixsub+.mixsub{border-top:1px solid var(--line);margin-top:4px}
+.grp-h::after{content:"";flex:none;width:10px;height:10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin-right:6px;transition:transform .2s}
+.grp-h[aria-expanded=true]::after{transform:rotate(-135deg)}
+.grp-h:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 32px;padding-bottom:14px}
+h2{font-size:20px;margin:26px 0 4px;grid-column:1/-1}
+.ctl{padding:10px 0;position:relative}
+.ctl .lab{display:flex;align-items:center;gap:8px;font-weight:600}
+.ctl .lab output{margin-left:auto}
+.info{flex:none;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:1.5px solid var(--mute);background:transparent;color:var(--mute);font:italic 700 13px/1 Georgia,serif;display:inline-flex;align-items:center;justify-content:center;position:relative}
+.info::before{content:"";position:absolute;inset:-11px}
+.info[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tip{position:absolute;z-index:20;left:0;right:0;top:40px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.45;font-weight:400;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:420px}
+.tip::before{content:"";position:absolute;top:-6px;left:var(--ax,60px);width:12px;height:12px;background:var(--ink);transform:rotate(45deg)}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--red);font-weight:600}
+.ctl small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
+.saved{color:var(--mute);font-size:14px}
+.filebtn{display:inline-flex;align-items:center;cursor:pointer;border-radius:12px;min-height:44px;padding:10px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.filebtn:focus-within,.filebtn:hover{border-color:var(--ink)}
+#pasteTxt{width:100%;font:14px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+.note{color:var(--mute);font-size:14px;margin-top:18px;max-width:70ch}
+@media(max-width:600px){.fig{min-height:110px}}
+
+</style>
+</head>
+<body>
+<main class="band">
+  <h1 class="brand"><svg class="logo" viewBox="0 -12 40 48" aria-hidden="true"><path d="M9 -7.86C11.10 -4.50 11.41 -2.71 9 -1.77C6.58 -2.71 6.90 -4.50 9 -7.86Z M17 -10.88C18.80 -8.00 19.07 -6.47 17 -5.66C14.93 -6.47 15.20 -8.00 17 -10.88Z M25 -6.56C27.10 -3.20 27.41 -1.42 25 -0.47C22.59 -1.42 22.90 -3.20 25 -6.56Z M32.5 -10.08C34.30 -7.20 34.57 -5.67 32.5 -4.86C30.43 -5.67 30.70 -7.20 32.5 -10.08Z" fill="var(--rain)"/><path d="M20 35C8.5 27 3 20 3 13.2 3 8.2 6.9 4.5 11.6 4.5c3.4 0 6.3 1.9 8.4 4.8 2.1-2.9 5-4.8 8.4-4.8 4.7 0 8.6 3.7 8.6 8.7C37 20 31.5 27 20 35Z" fill="var(--red)"/><g fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round"><path d="M20 11.5v17.5" /><path d="M17.4 13.4l5.2 2.6M17.4 18.4l5.2 2.6M17.6 23.4l4.8 2.4" /></g></svg><span>ValveCalm</span></h1>
+  <p class="sub">Sleep sounds for mechanical heart valves</p>
+
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="tab-mask" data-tab="sleep" aria-controls="p-mask" aria-selected="true">Sleep</button>
+    <button type="button" role="tab" id="tab-match" data-tab="tune" aria-controls="p-match" aria-selected="false" tabindex="-1">Tune</button>
+    <button type="button" role="tab" id="tab-profile" data-tab="profile" aria-controls="p-profile" aria-selected="false" tabindex="-1">Profile</button>
+    <button type="button" role="tab" id="tab-about" data-tab="about" aria-controls="p-about" aria-selected="false" tabindex="-1">About</button>
+  </div>
+
+  <div class="vol" id="volBox"></div>
+
+  <div id="grid">
+    <section class="panel" id="p-match" role="tabpanel" aria-labelledby="tab-match">
+      <p class="lede">Tune the tick and thump until they sound like the click you hear.</p>
+      <section class="monitor" aria-label="Heartbeat monitor and playback">
+        <div class="fig"><canvas id="wave" aria-label="Heartbeat monitor: shows one simulated heartbeat, and a live trace while it plays"></canvas></div>
+        <div class="tgs mctl">
+          <button class="tg" id="tap" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17C4.5 13 2 10 2 6.8 2 4.6 3.8 3 5.8 3c1.7 0 3.1 1 4.2 2.4C11.1 4 12.5 3 14.2 3 16.2 3 18 4.6 18 6.8 18 10 15.5 13 10 17Z" fill="var(--red)"/></svg><span class="t">Tap Beat</span></button>
+          <button class="tg" id="play" type="button" aria-pressed="false"><svg class="pl on" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.2v11.6L15.5 10z" fill="currentColor"/></svg><svg class="pl off" viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="1.5" fill="currentColor"/></svg><span class="t">Play Beat</span></button>
+        </div>
+      </section>
+      <div class="groups" id="gMatch"></div>
+    </section>
+
+    <section class="panel" id="p-mask" role="tabpanel" aria-labelledby="tab-mask" hidden>
+      <p class="lede">Your nightly mix. Turn on the layers that help and set a timer. Use Simulated Heartbeat to test the mix, then turn it off to listen against your real click.</p>
+      <div class="outsel">
+        <div class="tgs">
+          <button class="tg" id="simLayer" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 11h3.6l1.4-2.6 1.9 6.6 2.4-11.5 2 8.2 1.3-2.4h4.4" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t">Simulated Heartbeat</span><svg class="spk on" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7.6a3.4 3.4 0 0 1 0 4.8M15.3 5.4a6.6 6.6 0 0 1 0 9.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="spk off" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13.2 7.6l4.4 4.8M17.6 7.6l-4.4 4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+          <button class="tg" id="noiseBtn" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="var(--pink)" stroke-width="1.8" stroke-linecap="round"><path d="M2 7.5c2-3 4-3 6 0s4 3 6 0 3-2.5 4-1.5"/><path d="M2 13c2-3 4-3 6 0s4 3 6 0 3-2.5 4-1.5"/></g></svg><span class="t">Pink Noise</span><svg class="spk on" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7.6a3.4 3.4 0 0 1 0 4.8M15.3 5.4a6.6 6.6 0 0 1 0 9.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="spk off" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13.2 7.6l4.4 4.8M17.6 7.6l-4.4 4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+          <button class="tg" id="texBtn" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 3.32C7.80 7.00 8.14 8.96 5.5 9.99C2.86 8.96 3.20 7.00 5.5 3.32Z M13.5 1.32C15.80 5.00 16.14 6.96 13.5 7.99C10.86 6.96 11.20 5.00 13.5 1.32Z M9.5 10.32C11.80 14.00 12.14 15.96 9.5 16.99C6.86 15.96 7.20 14.00 9.5 10.32Z" fill="var(--rain)"/></svg><span class="t">Tick Rain</span><svg class="spk on" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7.6a3.4 3.4 0 0 1 0 4.8M15.3 5.4a6.6 6.6 0 0 1 0 9.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="spk off" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13.2 7.6l4.4 4.8M17.6 7.6l-4.4 4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+          <button class="tg" id="thdBtn" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.8 1.5 4.2 11h4.9l-1.6 7.5 7.9-10.2h-5.1l1.5-6.8Z" fill="var(--bolt)"/></svg><span class="t">Thump Thunder</span><svg class="spk on" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7.6a3.4 3.4 0 0 1 0 4.8M15.3 5.4a6.6 6.6 0 0 1 0 9.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="spk off" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13.2 7.6l4.4 4.8M17.6 7.6l-4.4 4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+          <button class="tg" id="tmBtn" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="11.2" r="6.3"/><path d="M10 11.2V7.8M8 2.6h4M15.1 5.6l1.3-1.3"/></g></svg><span class="t">Sleep Timer: Off</span></button>
+        </div>
+        <small id="tmMsg" class="tmmsg"></small>
+      </div>
+      <div class="groups" id="gMask"></div>
+    </section>
+
+    <section class="panel" id="p-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
+      <p class="lede">Keep your current sound and mix as your baseline, or move it between devices as a profile file.</p>
+      <h3 class="subh"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z"/></g></svg>Baseline</h3>
+      <p class="hint">Saved in this browser. Restore brings back your last saved sound and mix.</p>
+      <div class="tgs">
+        <button class="tg" id="saveBase" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z"/></g></svg><span class="t">Save</span></button>
+        <button class="tg" id="loadBase" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 10a5.8 5.8 0 1 0 1.9-4.3"/><path d="M5.6 2.6v3.6h3.6"/></g></svg><span class="t">Restore</span></button>
+      </div>
+      <small class="saved" id="baseMsg" role="status"></small>
+      <h3 class="subh"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9.2M6.2 8.6l3.8 3.8 3.8-3.8M4 16.5h12"/></g></svg>Profile File</h3>
+      <p class="hint">A small file with your settings, for another phone, a backup, or to share.</p>
+      <div class="tgs">
+        <button class="tg" id="dlProf" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9.2M6.2 8.6l3.8 3.8 3.8-3.8M4 16.5h12"/></g></svg><span class="t">Download</span></button>
+        <button class="tg" id="cpProf" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="9.5" rx="1.8"/><path d="M13 7V5.3a1.8 1.8 0 0 0-1.8-1.8H5.3A1.8 1.8 0 0 0 3.5 5.3v5.9A1.8 1.8 0 0 0 5.3 13H7"/></g></svg><span class="t">Copy</span></button>
+        <label class="tg filebtn" for="imFile" tabindex="0" id="imLbl"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.6V3.4M6.2 7.2l3.8-3.8 3.8 3.8M4 16.5h12"/></g></svg><span class="t">Import</span></label>
+        <input id="imFile" type="file" accept=".json,application/json" hidden>
+        <button class="tg" id="pasteProf" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4" width="11" height="13.5" rx="1.8"/><path d="M7.5 4V2.8h5V4M7.5 9h5M7.5 12.5h3.5"/></g></svg><span class="t">Paste</span></button>
+      </div>
+      <div id="pasteBox" hidden>
+        <label for="pasteTxt" class="hint">Paste profile JSON:</label>
+        <textarea id="pasteTxt" rows="6" spellcheck="false"></textarea>
+        <div class="tgs"><button class="tg" id="pasteLoad" type="button"><span class="t">Load Pasted Profile</span></button><button class="tg" id="pasteCancel" type="button"><span class="t">Cancel</span></button></div>
+      </div>
+      <small class="saved" id="profMsg" role="status"></small>
+      <p id="summary" hidden></p><button id="copy" type="button" hidden></button>
+    </section>
+
+    <section class="panel about" id="p-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+      <h2>Why ValveCalm</h2>
+      <p>I built ValveCalm because of my own mechanical heart valve. It saved my life, and it also ticks with every heartbeat, loudest when the room goes quiet at night. I'm not alone: a 2017 Norwegian study found nearly a quarter of mechanical valve patients say the sound disturbs their sleep.</p>
+      <h3>Why the usual fixes fall short</h3>
+      <p>Most sounds reach us through the air. A valve click mostly travels through the body: bone and tissue carry it straight to the inner ear. That changes what works.</p>
+      <ul>
+        <li><b>Earplugs and sealed headphones can make it louder.</b> Covering your ears traps body sounds inside, the same reason your own voice booms with earplugs in.</li>
+        <li><b>A white noise machine across the room</b> has to be loud to compete with a sound that starts inside your head.</li>
+        <li><b>Noise cancelling can't reach it.</b> Cancelling works on sound arriving through the air, and true cancellation at the inner ear would need timing accurate to millionths of a second.</li>
+      </ul>
+      <h3>The idea: hide the click, don't fight it</h3>
+      <p>The brain is very good at noticing a sharp sound against silence, and much worse at picking one out of a crowd of similar sounds. ValveCalm builds a soft, personal storm around your click:</p>
+      <ul>
+        <li><b>Tick Rain</b> scatters gentle ticks near your click's pitch, so the real one gets lost among them.</li>
+        <li><b>Thump Thunder</b> blends the low thump into a distant rumble.</li>
+        <li><b>Pink Noise</b> adds a soft bed of sound, aimed at your click's pitches so it can stay quiet.</li>
+      </ul>
+      <p>Because it's tuned to your click, it can work at a lower volume than generic white noise.</p>
+      <h3>Why bone conduction headphones</h3>
+      <p>Bone conduction headphones send sound through the cheekbones, the same path the click takes, and leave your ears open, so nothing traps or amplifies the body sound. In my experience they're the key to making this work, and they're comfortable to fall asleep in. They play deep bass weakly, so the thump is harder to cover than the tick.</p>
+      <p class="sig">A fellow valve patient</p>
+      <h2>How to Use</h2>
+      <ol>
+        <li><b>Put on your headphones.</b> Bone conduction is recommended. Start with the volume low.</li>
+        <li><b>Tune your click.</b> On the Tune tab, press Tap Beat or Play Beat. Open The Tick and set Pitch first, then Linger, Wetness and Glassiness. Then open The Thump. Aim for "that's my valve," not perfection. If you can't hear high pitches well, keep the tick where you can actually hear it.</li>
+        <li><b>Build your mix.</b> On the Sleep tab, turn on Tick Rain first, since it does most of the work, then Pink Noise and Thump Thunder if they help. Turn on Simulated Heartbeat to test the mix against the simulated click.</li>
+        <li><b>Test against your real click.</b> Turn Simulated Heartbeat off and listen in a quiet room. Fine-tune in Adjust Mix, then lower the volume until the click just starts to show, and nudge it back up.</li>
+        <li><b>Set a sleep timer.</b> 30 to 60 minutes is usually enough to fall asleep.</li>
+        <li><b>Save it.</b> On the Profile tab, press Save. Use Download or Copy to keep a backup or move it to another phone.</li>
+      </ol>
+      <h3>Tips</h3>
+      <ul>
+        <li>On an iPhone, if there's no sound, check the ring/silent switch.</li>
+        <li>Keep the screen on; some phones pause web audio when the screen locks.</li>
+        <li>Lying on your right side or back often makes the beat less noticeable than lying on your left.</li>
+        <li>The <span class="ii">i</span> icons explain each slider.</li>
+      </ul>
+      <p class="caution"><b>Please note:</b> ValveCalm is a comfort tool, not a medical device or treatment. If your valve's sound ever changes (louder, softer, irregular or missing), tell your cardiologist. Keep the volume as low as works, especially over long nights.</p>
+    </section>
+  </div>
+
+
+  <p class="note">Start with the volume low.</p>
+</main>
+
+<script>
+{
+const exp=(lo,hi,r)=>lo*Math.pow(hi/lo,r/1000);
+const hz=v=>v>=1000?(v/1000).toFixed(v>=10000?0:1)+' kHz':Math.round(v)+' Hz';
+const D=[
+ {sec:'The Tick',tab:'match'},
+ {id:'pitch2',l:'Pitch',min:0,max:1000,v:910,f:r=>hz(exp(150,16000,r))},
+ {id:'ring',l:'Linger',min:1,max:60,v:5,f:r=>r+' ms'},
+ {id:'drop',l:'Wetness',min:0,max:100,v:0,f:r=>r+'%'},
+ {id:'metal',l:'Glassiness',min:0,max:100,v:60,f:r=>r+'%'},
+ {sec:'The Thump',tab:'match'},
+ {id:'thump',l:'Loudness vs. Tick',min:0,max:100,v:26,f:r=>r+'%'},
+ {id:'tpitch',l:'Pitch',min:35,max:160,v:70,f:r=>r+' Hz'},
+ {id:'tlen',l:'Length',min:20,max:250,v:86,f:r=>r+' ms'},
+ {id:'tsoft',l:'Cushioning',min:2,max:40,v:18,f:r=>(r<=8?'drum-like':r<=22?'padded':'pillow-soft')+' · '+r+' ms'},
+ {sec:'Timing',tab:'match'},
+ {id:'bpm',l:'Heart Rate',min:40,max:120,v:56,f:r=>r+' bpm'},
+ {id:'coff',l:'Click Delay',min:-150,max:150,v:0,f:r=>{const t=r+30;return t>=0?t+' ms after thump':(-t)+' ms before thump'}},
+ {sec:'Pink Noise',tab:'mask'},
+ {id:'nlvl',l:'Level',min:0,max:100,v:40,f:r=>r+'%'},
+ {id:'nhi',l:'Extra Noise at Tick Pitch',min:0,max:24,v:6,f:r=>'+'+r+' dB'},
+ {id:'nlo',l:'Rumble Under the Thump',min:0,max:18,v:6,f:r=>'+'+r+' dB'},
+ {sec:'Tick Rain',tab:'mask'},
+ {id:'xlvl',l:'Level',min:0,max:100,v:30,f:r=>r+'%'},
+ {id:'xden',l:'Rainfall',min:2,max:40,v:12,f:r=>(r<=6?'drizzle':r<=18?'shower':'downpour')+' · '+r+'/sec'},
+ {sec:'Thump Thunder',tab:'mask'},
+ {id:'ulvl',l:'Level',min:0,max:100,v:30,f:r=>r+'%'},
+ {id:'uden',l:'Rumbling',min:10,max:180,v:50,f:r=>(r<=30?'far-off rumbles':r<=90?'passing storm':'rolling thunder')+' · '+r+'/min'},
+ {id:'vol',solo:1,l:'Volume',min:0,max:100,v:30,f:r=>r+'%'}
+];
+// Fixed at the user's tuned values (controls removed to simplify the page)
+const FIX={focus:60,muffle:1000,ttone:0,nq:10,xspr:40,uspr:30,adel:0,alvl:100};
+const MINE={bpm:56,pitch2:910,drop:0,ring:5,focus:60,metal:60,muffle:1000,thump:26,tpitch:70,tlen:86,tsoft:18,ttone:0,coff:0,nlvl:40,nhi:6,nlo:6,nq:10,xlvl:30,xden:12,xspr:40,ulvl:30,uden:50,uspr:30};
+const S={};
+D.forEach(d=>{if(d.id)S[d.id]=d.v});Object.assign(S,FIX);
+let BPM=56;
+const loadObj=o=>{if(o&&'pitch' in o&&!('pitch2' in o))o.pitch2=Math.round(1000*Math.log(exp(150,8000,o.pitch)/150)/Math.log(16000/150));for(const k in o)if(k in S&&Number.isFinite(o[k]))S[k]=o[k]};
+let BASE=MINE;try{const b=JSON.parse(localStorage.getItem('valveBase5')||'null');if(b)BASE=b}catch(e){}
+loadObj(BASE);try{loadObj(JSON.parse(localStorage.getItem('valveClick5')||'{}'))}catch(e){}
+
+const grid=document.getElementById('grid');
+const INFO={"thump":"How loud the thump is compared with the tick. The tick stays at a fixed level, so this sets the balance between the two. Volume turns everything up or down together.","pitch2": "How high the tick sounds. Match it to what you hear. If you can't hear much above 10–11 kHz, keep it below that.", "ring": "How long the tick hangs in the air after it hits. Short is a crisp tick; long rings like a tiny bell.", "drop": "Adds a water-drop quality: the tick bends upward as it fades, like a fingertip tapping a thin puddle.", "metal": "Adds a pure ringing tone, like tapping glass. Most noticeable at lower pitches or with a longer Linger.", "tpitch": "How deep the thump is. Body thumps sit low, around 50–130 Hz. Phone speakers barely play this range, so use headphones to judge it.", "tlen": "How long each thump lasts. Short is a quick tap; long is a heavy, slow thud.", "tsoft": "How the thump starts. Low is a sharp, drum-like hit; high swells in gently, like a fist landing on a pillow.", "bpm": "Sets the speed of the simulated heartbeat only. The masking layers don't depend on your heart rate.", "coff": "When the tick lands relative to the thump. 30 ms after puts it on the thump's peak. Adjust until the two sound like one event.", "nlvl": "A steady bed of soft, even hiss, like distant wind or rain. It covers a little of everything.", "nhi": "Turns the noise up right around your tick's pitch, so it hides the tick without making everything louder. +0 dB is plain pink noise.", "nlo": "Adds low rumble around your thump's pitch. Bone conduction headphones play this weakly.", "xlvl": "Soft random ticks near your tick's pitch, so your real tick gets lost among them. This does most of the hiding.", "xden": "How many rain ticks fall each second. More hides your tick better but sounds busier.", "ulvl": "Soft random low thuds near your thump's pitch, so your real thump blends into a distant rumble.", "uden": "How often the thunder thuds come. Low is occasional far-off rumbles; high becomes continuous rolling thunder.", "vol": "Overall loudness of everything. For long nights, use the lowest level that still hides the click."};
+const ctlHtml=d=>`<div class="ctl"><div class="lab"><label for="c-${d.id}">${d.l}</label>${INFO[d.id]?`<button type="button" class="info" aria-label="About ${d.l}" aria-expanded="false" aria-controls="tip-${d.id}">i</button>`:''}<output id="o-${d.id}"></output></div>${INFO[d.id]?`<div class="tip" id="tip-${d.id}" role="note" hidden>${INFO[d.id]}</div>`:''}<input type="range" id="c-${d.id}" min="${d.min}" max="${d.max}" step="1" value="${S[d.id]}"></div>`;
+const groups=[];D.forEach(d=>{if(d.solo)return;if(d.sec)groups.push({t:d.sec,n:d.note||'',tab:d.tab,c:[]});else groups[groups.length-1].c.push(d)});
+const volBox=document.getElementById('volBox');volBox.innerHTML=D.filter(d=>d.solo).map(ctlHtml).join('');
+
+const ICON={"The Tick": "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M10 2.5v4M10 13.5v4M2.5 10h4M13.5 10h4M4.7 4.7l2.4 2.4M12.9 12.9l2.4 2.4M15.3 4.7l-2.4 2.4M7.1 12.9l-2.4 2.4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\"/></svg>", "The Thump": "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M10 17C4.5 13 2 10 2 6.8 2 4.6 3.8 3 5.8 3c1.7 0 3.1 1 4.2 2.4C11.1 4 12.5 3 14.2 3 16.2 3 18 4.6 18 6.8 18 10 15.5 13 10 17Z\" fill=\"var(--red)\"/></svg>", "Timing": "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\"><circle cx=\"10\" cy=\"11.2\" r=\"6.3\"/><path d=\"M10 11.2V7.8M8 2.6h4M15.1 5.6l1.3-1.3\"/></g></svg>", "Pink Noise": "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"var(--pink)\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M2 7.5c2-3 4-3 6 0s4 3 6 0 3-2.5 4-1.5\"/><path d=\"M2 13c2-3 4-3 6 0s4 3 6 0 3-2.5 4-1.5\"/></g></svg>", "Tick Rain": "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M5.5 3.32C7.80 7.00 8.14 8.96 5.5 9.99C2.86 8.96 3.20 7.00 5.5 3.32Z M13.5 1.32C15.80 5.00 16.14 6.96 13.5 7.99C10.86 6.96 11.20 5.00 13.5 1.32Z M9.5 10.32C11.80 14.00 12.14 15.96 9.5 16.99C6.86 15.96 7.20 14.00 9.5 10.32Z\" fill=\"var(--rain)\"/></svg>", "Thump Thunder": "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M11.8 1.5 4.2 11h4.9l-1.6 7.5 7.9-10.2h-5.1l1.5-6.8Z\" fill=\"var(--bolt)\"/></svg>", "mix": "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\"><path d=\"M3 5.5h14M3 10h14M3 14.5h14\"/></g><g fill=\"var(--bg)\" stroke=\"currentColor\" stroke-width=\"1.7\"><circle cx=\"7\" cy=\"5.5\" r=\"2\"/><circle cx=\"13\" cy=\"10\" r=\"2\"/><circle cx=\"8.5\" cy=\"14.5\" r=\"2\"/></g></svg>", "profile": "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\"/></svg>"};
+const grpHtml=(g,i)=>`<section class="grp" data-g="${i}"><button type="button" class="grp-h" aria-expanded="false" aria-controls="gb-${i}"><span class="gh">${ICON[g.t]||''}${g.t}</span></button><div class="grid" id="gb-${i}" hidden>${g.c.map(ctlHtml).join('')}</div></section>`;
+document.getElementById('gMatch').innerHTML=groups.map((g,i)=>g.tab==='match'?grpHtml(g,i):'').join('');
+document.getElementById('gMask').innerHTML=`<section class="grp"><button type="button" class="grp-h" aria-expanded="false" aria-controls="gb-mix"><span class="gh">${ICON.mix}Adjust Mix</span></button><div class="mix" id="gb-mix" hidden>${groups.filter(g=>g.tab==='mask').map(g=>`<div class="mixsub"><h3 class="subh">${ICON[g.t]||''}${g.t}</h3><div class="grid">${g.c.map(ctlHtml).join('')}</div></div>`).join('')}</div></section>`;
+
+const P=()=>({pitch:exp(150,16000,S.pitch2),ring:S.ring/1000,q:S.focus/10,metal:S.metal/100,drop:S.drop/100,thump:S.thump/100,dubp:1,tsoft:S.tsoft/1000,coff:S.coff/1000,ttone:S.ttone/100,tpitch:S.tpitch,tlen:S.tlen/1000,muffle:exp(300,16000,S.muffle),bpm:S.bpm,gap:0,vary:0.02,vol:Math.pow(S.vol/100,2),nlvl:Math.pow(S.nlvl/100,2)*0.8,nhi:S.nhi,nlo:S.nlo,nq:S.nq/10,xlvl:Math.pow(S.xlvl/100,2),xden:S.xden,xspr:S.xspr/100,ulvl:Math.pow(S.ulvl/100,2),uden:S.uden/60,uspr:S.uspr/200,adel:S.adel/10000,alvl:S.alvl/100});
+
+let R=Math.random;
+const seeded=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function noise(ctx){const n=Math.ceil(ctx.sampleRate*0.6),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
+function click(ctx,dest,t,lvl,p,nb){
+  const s=ctx.createBufferSource();s.buffer=nb;
+  const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=Math.min(p.pitch,ctx.sampleRate/2-500);bp.Q.value=p.q;
+  const g=ctx.createGain(),a=lvl*(1-p.metal*0.7)*Math.sqrt(p.q)*1.4;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.0006);g.gain.setTargetAtTime(0,t+0.0006,p.ring/3);
+  s.connect(bp).connect(g).connect(dest);s.start(t);s.stop(t+p.ring*3+0.05);
+  if(p.metal>0){const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.value=Math.min(p.pitch,ctx.sampleRate/2-500);
+    og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(lvl*p.metal*0.6,t+0.0006);og.gain.setTargetAtTime(0,t+0.0006,p.ring/1.5);
+    o.connect(og).connect(dest);o.start(t);o.stop(t+p.ring*5+0.05)}
+  if(p.drop>0){const o=ctx.createOscillator(),og=ctx.createGain(),L=Math.max(0.012,p.ring*2.5),top=Math.min(p.pitch*1.5,ctx.sampleRate/2-500);
+    o.frequency.setValueAtTime(Math.min(p.pitch*0.6,top),t);o.frequency.exponentialRampToValueAtTime(top,t+L);
+    og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(lvl*p.drop*0.7,t+0.002);og.gain.setTargetAtTime(0,t+0.002,L/3);
+    o.connect(og).connect(dest);o.start(t);o.stop(t+L*2+0.05)}
+}
+// Recorded-heartbeat style: muffled low rumble + a few damped, uneven resonances, no pitch sweep,
+// two overlapping components per sound, and small beat-to-beat variation (real hearts are never identical)
+function heart(ctx,dest,t,lvl,p,dub,nb){
+  const v=x=>1+(R()*2-1)*x;
+  const f=p.tpitch*(dub?p.dubp:1)*v(0.05),L=p.tlen*(dub?0.75:1)*v(0.08),att=p.tsoft,split=(dub?0.03:0.022)*v(0.2);
+  const out=ctx.createBiquadFilter();out.type='lowpass';out.frequency.value=Math.max(120,f*2.2);out.Q.value=0.5;out.connect(dest);
+  [[0,1],[split,dub?0.55:0.7]].forEach(([off,w])=>{
+    const t0=t+off,a=lvl*w*v(0.1);
+    const env=(g,peak,tc)=>{g.gain.setValueAtTime(0,t0);g.gain.setTargetAtTime(peak,t0,att/2.5);g.gain.setTargetAtTime(0,t0+att,tc)};
+    if(p.ttone>0)[[0.72,0.5],[1,1],[1.63,0.35]].forEach(([m,pw])=>{
+      const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.value=f*m*v(0.03);
+      env(og,a*p.ttone*pw*0.8,L/3*(m<1?1.3:0.8));o.connect(og).connect(out);o.start(t0);o.stop(t0+att+L*2+0.05)});
+    if(p.ttone<1){const s=ctx.createBufferSource();s.buffer=nb;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=1;
+      const ng=ctx.createGain();env(ng,a*(1-p.ttone)*8,L/3.5);
+      s.connect(bp).connect(ng).connect(out);s.start(t0,R()*0.2);s.stop(t0+att+L*2+0.05)}
+  });
+}
+// Click lands on the thump's peak (end of its swell) plus the user's offset; whichever starts first starts at t.
+function offs(p){const c=(p.thump>0?p.tsoft+0.012:0)+p.coff;return c>=0?[c,0]:[0,-c]}
+function beat(ctx,dest,t,p,nb){const[ck,hb]=offs(p);
+  click(ctx,dest,t+ck,1,p,nb);if(p.thump>0)heart(ctx,dest,t+hb,p.thump,p,false,nb);}
+
+let ctx=null,an,lp,out,fade,mbus,busI,nb,pk1,pk2,ng,nsrc=null,noiseOn=false,texOn=false,covOn=false,simOff=false,nextTex=0,texTimer=null,thdOn=false,nextThd=0,thdTimer=null,anti=false,demo=false,playing=false,next=0,timer=null;
+function ensure(){
+  if(ctx)return true;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  ctx=new AC();lp=ctx.createBiquadFilter();lp.type='lowpass';out=ctx.createGain();
+  fade=ctx.createGain();lp.connect(out).connect(fade).connect(ctx.destination);mbus=ctx.createGain();mbus.connect(out);an=ctx.createAnalyser();an.fftSize=1024;out.connect(an);busI=ctx.createGain();busI.connect(lp);nb=noise(ctx);
+  pk1=ctx.createBiquadFilter();pk1.type='peaking';pk1.Q.value=1;pk2=ctx.createBiquadFilter();pk2.type='peaking';pk2.Q.value=1.2;ng=ctx.createGain();ng.gain.value=0;
+  pk1.connect(pk2).connect(ng).connect(out);apply();return true;
+}
+function pinkBuf(ctx){
+  const sr=ctx.sampleRate,n=sr*8,X=Math.round(sr*0.05),raw=new Float32Array(n+X);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,pk=0;
+  for(let i=0;i<n+X;i++){const w=Math.random()*2-1;b0=0.99886*b0+w*0.0555179;b1=0.99332*b1+w*0.0750759;b2=0.969*b2+w*0.153852;b3=0.8665*b3+w*0.3104856;b4=0.55*b4+w*0.5329522;b5=-0.7616*b5-w*0.016898;
+    raw[i]=b0+b1+b2+b3+b4+b5+b6+w*0.5362;b6=w*0.115926;pk=Math.max(pk,Math.abs(raw[i]))}
+  const b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(i<X?raw[i]*(i/X)+raw[n+i]*(1-i/X):raw[i])/pk*0.9;return b}
+function setNoise(on){
+  noiseOn=on;noiseBtn.setAttribute('aria-pressed',on);
+  if(!ensure())return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+  if(on&&!nsrc){nsrc=ctx.createBufferSource();nsrc.buffer=pinkBuf(ctx);nsrc.loop=true;nsrc.connect(pk1);nsrc.start()}
+  const now=ctx.currentTime;ng.gain.cancelScheduledValues(now);ng.gain.setValueAtTime(ng.gain.value,now);
+  if(on){ng.gain.setTargetAtTime(P().nlvl,now,0.4);wake()}
+  else{ng.gain.setTargetAtTime(0,now,0.15);const s=nsrc;nsrc=null;if(s)setTimeout(()=>{try{s.stop()}catch(e){}},1200)}
+}
+function emit(fn,t){
+  const d=P().adel,seed=Math.random()*1e9|0;
+  if(demo){R=seeded(seed);fn(lp,t);R=seeded(seed);fn(busI,t+d)}
+  else if(simOff){}else if(anti)fn(busI,t+d);else fn(lp,t);
+  R=Math.random;
+}
+function apply(){if(!ctx)return;const p=P();lp.frequency.setTargetAtTime(p.muffle,ctx.currentTime,0.02);out.gain.setTargetAtTime(p.vol,ctx.currentTime,0.02);busI.gain.setTargetAtTime(-p.alvl,ctx.currentTime,0.01);
+  pk1.frequency.setTargetAtTime(Math.min(p.pitch,ctx.sampleRate/2-1500),ctx.currentTime,0.02);pk1.Q.setTargetAtTime(p.nq,ctx.currentTime,0.02);pk1.gain.setTargetAtTime(p.nhi,ctx.currentTime,0.02);
+  pk2.frequency.setTargetAtTime(p.tpitch,ctx.currentTime,0.02);pk2.gain.setTargetAtTime(p.nlo,ctx.currentTime,0.02);
+  if(noiseOn)ng.gain.setTargetAtTime(p.nlvl,ctx.currentTime,0.05)}
+// ----- masking layers -----
+const nyq=f=>Math.min(f,ctx.sampleRate/2-500);
+function texTick(t,p){
+  const s=ctx.createBufferSource();s.buffer=nb;const bp=ctx.createBiquadFilter();bp.type='bandpass';
+  bp.frequency.value=nyq(p.pitch*Math.pow(2,(Math.random()*2-1)*p.xspr));bp.Q.value=4;
+  const g=ctx.createGain(),a=p.xlvl*2.5*Math.pow(Math.random(),1.5),d=0.0015+Math.random()*0.003;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.0005);g.gain.setTargetAtTime(0,t+0.0005,d);
+  s.connect(bp).connect(g).connect(mbus);s.start(t,Math.random()*0.3);s.stop(t+d*6+0.02)}
+function texSched(){const p=P();while(nextTex<ctx.currentTime+0.2){texTick(nextTex,p);nextTex+=-Math.log(1-Math.random())/p.xden}}
+function setTex(on){texOn=on;texBtn.setAttribute('aria-pressed',on);
+  if(!ensure())return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});clearInterval(texTimer);
+  if(on){nextTex=ctx.currentTime+0.05;texTimer=setInterval(texSched,40);texSched();wake()}}
+function thud(t,p){
+  const f=p.tpitch*Math.pow(2,(Math.random()*2-1)*p.uspr),L=p.tlen*(0.7+Math.random()*0.6),att=0.015+Math.random()*0.02,a=p.ulvl*(0.4+0.6*Math.random());
+  const lpf=ctx.createBiquadFilter();lpf.type='lowpass';lpf.frequency.value=Math.max(120,f*2.2);lpf.Q.value=0.5;lpf.connect(mbus);
+  const env=(g,pk,tc)=>{g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(pk,t,att/2.5);g.gain.setTargetAtTime(0,t+att,tc)};
+  const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.value=f;env(og,a*0.8,L/3);o.connect(og).connect(lpf);o.start(t);o.stop(t+att+L*2+0.05);
+  const s=ctx.createBufferSource();s.buffer=nb;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=1;
+  const ng2=ctx.createGain();env(ng2,a*6,L/3.5);s.connect(bp).connect(ng2).connect(lpf);s.start(t,Math.random()*0.2);s.stop(t+att+L*2+0.05)}
+function thdSched(){const p=P();while(nextThd<ctx.currentTime+0.3){thud(nextThd,p);nextThd+=-Math.log(1-Math.random())/p.uden}}
+function setThd(on){thdOn=on;thdBtn.setAttribute('aria-pressed',on);
+  if(!ensure())return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});clearInterval(thdTimer);
+  if(on){nextThd=ctx.currentTime+0.1;thdTimer=setInterval(thdSched,60);thdSched();wake()}}
+let wl=null;function wake(){try{if(!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{wl=w;w.addEventListener('release',()=>wl=null)}).catch(()=>{})}catch(e){}}
+const dot=document.createElement('div');
+function flash(t){beats.push(performance.now()+Math.max(0,(t-ctx.currentTime))*1000);liveStart()}
+function sched(){const p=P();while(next<ctx.currentTime+0.15){emit((d,t)=>beat(ctx,d,t,p,nb),next);flash(next);next+=60/p.bpm*(1+(Math.random()*2-1)*p.vary)}}
+const playBtn=document.getElementById('play');
+playBtn.addEventListener('click',()=>{
+  if(!ensure())return;
+  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+  playing=!playing;playBtn.setAttribute('aria-pressed',playing);playBtn.querySelector('.t').textContent=playing?'Stop':'Play Beat';syncSim();
+  if(playing){next=ctx.currentTime+0.08;timer=setInterval(sched,25);sched();wake()}else clearInterval(timer);
+});
+const tapBtn=document.getElementById('tap'),noiseBtn=document.getElementById('noiseBtn');
+noiseBtn.addEventListener('click',()=>setNoise(!noiseOn));
+const texBtn=document.getElementById('texBtn'),thdBtn=document.getElementById('thdBtn'),simLayer=document.getElementById('simLayer');
+function syncSim(){simLayer.setAttribute('aria-pressed',playing);}
+simLayer.addEventListener('click',()=>playBtn.click());
+// tabs
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function showTab(name,focus){const vb=document.getElementById('volBox');if(vb)vb.hidden=name==='profile'||name==='about';
+  tabs.forEach(t=>{const on=t.dataset.tab===name;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on;if(on&&focus)t.focus()});
+  if(name==='tune'){try{draw()}catch(e){}}
+  if(location.hash!=='#'+name)history.replaceState(null,'','#'+name)}
+tabs.forEach(t=>{t.addEventListener('click',()=>showTab(t.dataset.tab));
+  t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();{const o=['sleep','tune','profile','about'],i=o.indexOf(t.dataset.tab);showTab(o[(i+(e.key==='ArrowRight'?1:3))%4],true)}}})});
+// swipe left/right to change tabs (ignored on sliders and text fields)
+{const ORDER=['sleep','tune','profile','about'];let sx=0,sy=0,st=0,ok=false;const zone=document.getElementById('grid');
+  zone.addEventListener('touchstart',e=>{const t=e.touches[0];ok=e.touches.length===1&&!(e.target.closest&&e.target.closest('input,textarea,.tip'));sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+  zone.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Date.now()-st>700||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.6)return;
+    const cur=(tabs.find(b=>b.getAttribute('aria-selected')==='true')||{}).dataset;const i=ORDER.indexOf(cur?cur.tab:'sleep'),j=i+(dx<0?1:-1);
+    if(j>=0&&j<ORDER.length){showTab(ORDER[j]);window.scrollTo({top:0,behavior:'smooth'})}},{passive:true})}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['tune','sleep','profile','about'].includes(h))showTab(h)});
+showTab(['#tune','#profile','#about'].includes(location.hash)?location.hash.slice(1):'sleep');
+thdBtn.addEventListener('click',()=>setThd(!thdOn));
+texBtn.addEventListener('click',()=>setTex(!texOn));
+// sleep timer
+let tmEnd=0,tmTick=null,tmIdx=0;const TMS=[0,15,30,60,90],tmBtn=document.getElementById('tmBtn'),tmMsg=document.getElementById('tmMsg');
+const tmName=m=>!m?'Off':m<60?m+' min':(m/60)+' hr';
+function stopAll(){if(playing)playBtn.click();if(noiseOn)setNoise(false);if(texOn)setTex(false);if(thdOn)setThd(false);try{if(wl)wl.release()}catch(e){}}
+function setTimer(m){tmIdx=Math.max(0,TMS.indexOf(m));tmBtn.setAttribute('aria-pressed',!!m);tmBtn.querySelector('.t').textContent='Sleep Timer: '+tmName(m);clearInterval(tmTick);
+  if(ctx){fade.gain.cancelScheduledValues(ctx.currentTime);fade.gain.setTargetAtTime(1,ctx.currentTime,0.1)}
+  if(!m){tmEnd=0;tmMsg.textContent='';return}
+  tmEnd=Date.now()+m*60000;let faded=false;
+  const tick=()=>{const left=tmEnd-Date.now();
+    if(left<=0){clearInterval(tmTick);stopAll();setTimer(0);tmMsg.textContent='Timer finished. Everything stopped.';return}
+    if(left<=60000&&!faded&&ctx){faded=true;fade.gain.cancelScheduledValues(ctx.currentTime);fade.gain.setValueAtTime(fade.gain.value,ctx.currentTime);fade.gain.linearRampToValueAtTime(0.0001,ctx.currentTime+left/1000)}
+    tmMsg.textContent='Stops in '+Math.ceil(left/60000)+' min.'};
+  tick();tmTick=setInterval(tick,5000)}
+tmBtn.addEventListener('click',()=>setTimer(TMS[(tmIdx+1)%TMS.length]));
+function tapBeat(e){if(e)e.preventDefault();if(!ensure())return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});const t=ctx.currentTime+0.03;emit((d,tt)=>beat(ctx,d,tt,P(),nb),t);flash(t)}
+tapBtn.addEventListener('pointerdown',tapBeat);
+tapBtn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')tapBeat(e)});
+
+
+const cv=document.getElementById('wave');let drawT=0,lastBuf=null;
+function render(){
+  const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OAC)return;
+  const p=P(),sr=44100,dur=Math.max(0.5,0.2+p.gap+Math.max(p.ring*5,p.tlen*2+p.tsoft+0.03)+0.08);
+  const oc=new OAC(1,Math.ceil(sr*dur),sr),f=oc.createBiquadFilter();f.type='lowpass';f.frequency.value=Math.min(p.muffle,sr/2-100);f.connect(oc.destination);
+  const inv=oc.createGain();inv.gain.value=-p.alvl;inv.connect(f);const onb=noise(oc),seed=Math.random()*1e9|0;
+  if(demo){R=seeded(seed);beat(oc,f,0.02,p,onb);R=seeded(seed);beat(oc,inv,0.02+p.adel,p,onb)}
+  else if(anti)beat(oc,inv,0.02+p.adel,p,onb);else beat(oc,f,0.02,p,onb);
+  R=Math.random;
+  const r=oc.startRendering();
+  const done=b=>{lastBuf=b.getChannelData(0);draw()};
+  if(r&&r.then)r.then(done).catch(()=>{});else oc.oncomplete=e=>done(e.renderedBuffer);
+}
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const col=v=>{probe.style.color='var('+v+')';return getComputedStyle(probe).color};
+// ECG-style trace: shape is illustrative, timing follows the simulated beats
+const G=(t,c,w,a)=>a*Math.exp(-((t-c)*(t-c))/(2*w*w));
+const ecg=t=>G(t,-0.17,0.026,0.13)+G(t,-0.028,0.009,-0.12)+G(t,0,0.011,1)+G(t,0.03,0.011,-0.28)+G(t,0.27,0.05,0.3);
+const SWEEP=3.2;
+function gridLines(g,W,H){g.strokeStyle=col('--line');g.lineWidth=1;g.beginPath();
+  for(let x=W/16;x<W;x+=W/16){g.moveTo(Math.round(x)+.5,0);g.lineTo(Math.round(x)+.5,H)}
+  for(let i=1;i<4;i++){g.moveTo(0,Math.round(H*i/4)+.5);g.lineTo(W,Math.round(H*i/4)+.5)}g.globalAlpha=.55;g.stroke();g.globalAlpha=1}
+const yOf=(v,H)=>H*0.62-v*H*0.46;
+function caption(g,W,H,txt){g.fillStyle=col('--mute');g.font='13px "Public Sans",sans-serif';g.textAlign='right';g.fillText(txt,W-8,H-8);g.textAlign='left'}
+function prep(){const W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;if(!W||!H)return null;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);gridLines(g,W,H);return{g,W,H}}
+function draw(){
+  if(live)return;const c=prep();if(!c)return;const{g,W,H}=c,iv=60/S.bpm;
+  g.strokeStyle=col('--mute');g.lineWidth=1.6;g.lineJoin='round';g.beginPath();
+  for(let x=0;x<=W;x++){const t=x/W*SWEEP-0.45;let v=0;for(let k=0;k*iv<SWEEP+1;k++)v+=ecg(t-k*iv);x?g.lineTo(x,yOf(v,H)):g.moveTo(x,yOf(v,H))}
+  g.stroke();caption(g,W,H,S.bpm+' bpm')}
+// live monitor: sweeping trace with a complex at each simulated beat
+let live=false,raf=0,cols=null,sx=0,lastAct=0,lastT=0,beats=[];
+function liveStart(){lastAct=performance.now();if(!live){live=true;lastT=performance.now();raf=requestAnimationFrame(loop)}}
+function loop(now){
+  const c=prep();
+  if(c){const{g,W,H}=c;
+    if(!cols||cols.length!==W){cols=new Float32Array(W).fill(NaN);sx=0}
+    let n=Math.max(1,Math.round((now-lastT)/1000*W/SWEEP));if(n>W)n=W;
+    for(let k=1;k<=n;k++){const tt=lastT+(now-lastT)*k/n;let v=0;for(const b of beats){const d=(tt-b)/1000;if(d>-0.4&&d<0.5)v+=ecg(d)}cols[sx]=v;sx=(sx+1)%W}
+    const gap=16;g.strokeStyle=col('--red');g.lineWidth=2;g.lineJoin='round';g.beginPath();let pen=false;
+    for(let x=0;x<W;x++){const ahead=(x-sx+W)%W,v=cols[x];if(ahead<gap||isNaN(v)){pen=false;continue}
+      const y=yOf(v,H);if(pen)g.lineTo(x,y);else{g.moveTo(x,y);pen=true}}
+    g.stroke();
+    const hx=(sx-1+W)%W,hv=cols[hx];if(!isNaN(hv)){g.fillStyle=col('--red');g.beginPath();g.arc(hx,yOf(hv,H),3,0,7);g.fill()}
+    caption(g,W,H,S.bpm+' bpm · live')}
+  lastT=now;beats=beats.filter(b=>now-b<2000);
+  if(!playing&&now-lastAct>SWEEP*1000+400){live=false;cols=null;draw();return}
+  raf=requestAnimationFrame(loop)}
+const ro=new ResizeObserver(draw);ro.observe(cv);
+
+const sum=document.getElementById('summary');
+function update(id){
+  D.forEach(d=>{if(d.id)document.getElementById('o-'+d.id).textContent=d.f(S[d.id])});
+  const p=P();
+  sum.textContent=`My click: pitch ${Math.round(p.pitch)} Hz, linger ${S.ring} ms, wetness ${S.drop}%, glassiness ${S.metal}%, thump ${S.thump}% at ${S.tpitch} Hz for ${S.tlen} ms, cushioning ${S.tsoft} ms, heart rate ${S.bpm} bpm, click ${D.find(d=>d.id==='coff').f(S.coff)}, pink noise ${S.nlvl}% with +${S.nhi} dB at the tick and +${S.nlo} dB at the thump, tick rain ${S.xlvl}% at ${S.xden} per second, thump thunder ${S.ulvl}% at ${S.uden} per minute.`;
+  apply();
+  try{localStorage.setItem('valveClick5',JSON.stringify(S))}catch(e){}
+  if(id==='bpm'||id==='init'||id==='base'||id==='import')try{draw()}catch(e){}
+  if(!['vol','bpm','nlvl','nhi','nlo','nq','xlvl','xden','xspr','ulvl','uden','uspr'].includes(id)){clearTimeout(drawT);drawT=setTimeout(render,80)}
+}
+volBox.addEventListener('input',e=>{if(e.target.id==='c-vol'){S.vol=+e.target.value;update('vol')}});
+grid.addEventListener('input',e=>{const id=e.target.id.slice(2);if(id in S){S[id]=+e.target.value;update(id)}});
+const baseMsg=document.getElementById('baseMsg');
+const msg=t=>{baseMsg.textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>baseMsg.textContent='',3000)};
+document.getElementById('loadBase').addEventListener('click',()=>{loadObj(BASE);for(const k in BASE){const el=document.getElementById('c-'+k);if(el)el.value=S[k]}update('base');msg('Baseline restored.')});
+document.getElementById('saveBase').addEventListener('click',()=>{const b={};for(const k in MINE)b[k]=S[k];try{localStorage.setItem('valveBase5',JSON.stringify(b));BASE=b;msg('Saved as your baseline in this browser.')}catch(e){msg('Could not save here. Copy your settings instead.')}});
+// ----- profile JSON (real units, versioned) -----
+const lg=(v,lo,hi)=>Math.round(1000*Math.log(v/lo)/Math.log(hi/lo));
+const PROF=[ // [section, key, slider id, toUnits, fromUnits]
+ ['click','tickPitchHz','pitch2',r=>Math.round(exp(150,16000,r)),v=>lg(v,150,16000)],
+ ['click','ringMs','ring',r=>r,v=>v],
+ ['click','wetnessPct','drop',r=>r,v=>v],
+ ['click','metallicPct','metal',r=>r,v=>v],
+ ['click','thumpPct','thump',r=>r,v=>v],
+ ['click','thumpHz','tpitch',r=>r,v=>v],
+ ['click','thumpMs','tlen',r=>r,v=>v],
+ ['click','cushionMs','tsoft',r=>r,v=>v],
+ ['click','heartRateBpm','bpm',r=>r,v=>v],
+ ['click','clickDelayMs','coff',r=>r+30,v=>v-30],
+ ['mask','pinkNoisePct','nlvl',r=>r,v=>v],
+ ['mask','tickBoostDb','nhi',r=>r,v=>v],
+ ['mask','thumpBoostDb','nlo',r=>r,v=>v],
+ ['mask','tickTexturePct','xlvl',r=>r,v=>v],
+ ['mask','ticksPerSecond','xden',r=>r,v=>v],
+ ['mask','thumpTexturePct','ulvl',r=>r,v=>v],
+ ['mask','thudsPerMinute','uden',r=>r,v=>v]];
+function profJSON(){const o={format:'valve-click-profile',version:1,name:'My profile',saved:new Date().toISOString().slice(0,10),click:{},mask:{}};
+  PROF.forEach(([sec,k,id,to])=>o[sec][k]=to(S[id]));return JSON.stringify(o,null,2)}
+const profMsg=document.getElementById('profMsg');
+const pmsg=t=>{profMsg.textContent=t;clearTimeout(pmsg.t);pmsg.t=setTimeout(()=>profMsg.textContent='',5000)};
+function applyProfile(txt){
+  let o;try{o=JSON.parse(txt)}catch(e){pmsg('That isn\'t valid JSON, so nothing was changed.');return}
+  if(!o||o.format!=='valve-click-profile'){pmsg('That file isn\'t a valve click profile, so nothing was changed.');return}
+  if(+o.version>1)pmsg('This profile is from a newer version; loading what this page understands.');
+  let n=0;PROF.forEach(([sec,k,id,,from])=>{const v=o[sec]&&o[sec][k];if(typeof v!=='number'||!isFinite(v))return;
+    const d=D.find(x=>x.id===id),r=Math.min(d.max,Math.max(d.min,Math.round(from(v))));S[id]=r;const el=document.getElementById('c-'+id);if(el)el.value=r;n++});
+  if(!n){pmsg('No usable settings were found in that profile.');return}
+  update('import');pmsg(`Loaded ${n} settings${o.name?' from “'+String(o.name).slice(0,60)+'”':''}. Press Save under Baseline to keep them.`)}
+const dlProf=document.getElementById('dlProf');
+(async()=>{try{const dl=await claude.use('downloads');if(!dl)return;dlProf.hidden=false;
+  dlProf.addEventListener('click',async()=>{try{await dl.save({filename:'valvecalm-profile.json',data:profJSON()});pmsg('Profile saved.')}catch(e){pmsg('The download didn\'t go through. Use Copy instead.')}})}catch(e){}})();
+document.getElementById('cpProf').addEventListener('click',()=>{try{navigator.clipboard.writeText(profJSON()).then(()=>pmsg('Profile copied.'),()=>{openPaste(profJSON());pmsg('Couldn\'t copy automatically; select the text below and copy it.')})}catch(e){openPaste(profJSON())}});
+document.getElementById('imLbl').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('imFile').click()}});
+document.getElementById('imFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+  if(f.size>200000){pmsg('That file is too large to be a profile.');return}
+  f.text().then(applyProfile).catch(()=>pmsg('Couldn\'t read that file.'));e.target.value=''});
+const pasteBox=document.getElementById('pasteBox'),pasteTxt=document.getElementById('pasteTxt');
+function openPaste(v){pasteBox.hidden=false;pasteTxt.value=v||'';pasteTxt.focus();if(v)pasteTxt.select()}
+document.getElementById('pasteProf').addEventListener('click',()=>openPaste(''));
+document.getElementById('pasteCancel').addEventListener('click',()=>{pasteBox.hidden=true});
+document.getElementById('pasteLoad').addEventListener('click',()=>{applyProfile(pasteTxt.value);pasteBox.hidden=true});
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.grp-h');if(!h)return;
+  const open=h.getAttribute('aria-expanded')!=='true';
+  if(open&&h.closest('#gMatch'))h.closest('#gMatch').querySelectorAll('.grp-h[aria-expanded=true]').forEach(o=>{if(o!==h){o.setAttribute('aria-expanded',false);document.getElementById(o.getAttribute('aria-controls')).hidden=true}});
+  h.setAttribute('aria-expanded',open);document.getElementById(h.getAttribute('aria-controls')).hidden=!open;
+  if(open){const r=h.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.6)h.scrollIntoView({block:'start',behavior:'smooth'})}});
+// ----- info popups: tap/click to toggle, hover on mouse, Esc or tap elsewhere closes -----
+function tipShow(b,on){const t=document.getElementById(b.getAttribute('aria-controls'));if(!t)return;
+  if(on){document.querySelectorAll('.info[aria-expanded=true]').forEach(o=>{if(o!==b)tipShow(o,false)});
+    const ctl=b.closest('.ctl');t.style.setProperty('--ax',Math.max(8,b.offsetLeft+5)+'px')}
+  b.setAttribute('aria-expanded',on);t.hidden=!on}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.info');
+  if(b){const pin=b.dataset.pinned!=='true';tipShow(b,pin);b.dataset.pinned=pin?'true':'';return}
+  if(!(e.target.closest&&e.target.closest('.tip')))document.querySelectorAll('.info[aria-expanded=true]').forEach(o=>{o.dataset.pinned='';tipShow(o,false)})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.info[aria-expanded=true]').forEach(o=>{tipShow(o,false);o.focus()})});
+if(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+  document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('.info');if(b&&b.getAttribute('aria-expanded')!=='true')tipShow(b,true)});
+  document.addEventListener('mouseout',e=>{const b=e.target.closest&&e.target.closest('.info');if(b&&b.dataset.pinned!=='true'&&!(e.relatedTarget&&b.contains(e.relatedTarget)))tipShow(b,false)})}
+const copyBtn=document.getElementById('copy');
+copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copied';setTimeout(()=>copyBtn.textContent='Copy Settings',1500)};
+  try{navigator.clipboard.writeText(sum.textContent).then(done,()=>{copyBtn.textContent='Select the text to copy'})}catch(e){copyBtn.textContent='Select the text to copy'}});
+update('init');
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
+</body>
+</html>
