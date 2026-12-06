@@ -207,7 +207,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
       <h2>How to Use</h2>
       <ol>
         <li><b>Put on your headphones.</b> Bone conduction is recommended. Start with the volume low.</li>
-        <li><b>Tune your click.</b> On the Tune tab, press Tap Beat or Play Beat. Open The Tick and set Pitch first, then Linger, Wetness and Glassiness. Then open The Thump. Aim for "that's my valve," not perfection. If you can't hear high pitches well, keep the tick where you can actually hear it.</li>
+        <li><b>Tune your click.</b> On the Tune tab, press Tap Beat or Play Beat. Open The Tick and set Pitch first, then Linger, Grit and Glassiness. Then open The Thump. Aim for "that's my valve," not perfection. If you can't hear high pitches well, keep the tick where you can actually hear it.</li>
         <li><b>Build your mix.</b> On the Sleep tab, turn on Tick Rain first, since it does most of the work, then Pink Noise and Thump Thunder if they help. Turn on Simulated Heartbeat to test the mix against the simulated click.</li>
         <li><b>Test against your real click.</b> Turn Simulated Heartbeat off and listen in a quiet room. Fine-tune in Adjust Mix, then lower the volume until the click just starts to show, and nudge it back up.</li>
         <li><b>Set a sleep timer.</b> 30 to 60 minutes is usually enough to fall asleep.</li>
@@ -236,7 +236,7 @@ const D=[
  {sec:'The Tick',tab:'match'},
  {id:'pitch2',l:'Pitch',min:0,max:1000,v:910,f:r=>hz(exp(150,16000,r))},
  {id:'ring',l:'Linger',min:1,max:60,v:5,f:r=>r+' ms'},
- {id:'drop',l:'Wetness',min:0,max:100,v:0,f:r=>r+'%'},
+ {id:'grit',l:'Grit',min:0,max:100,v:0,f:r=>r<1?'clean':r<35?'fine grit · '+r+'%':r<70?'gritty · '+r+'%':'coarse · '+r+'%'},
  {id:'metal',l:'Glassiness',min:0,max:100,v:60,f:r=>r+'%'},
  {sec:'The Thump',tab:'match'},
  {id:'thump',l:'Loudness vs. Tick',min:0,max:100,v:26,f:r=>r+'%'},
@@ -260,7 +260,7 @@ const D=[
 ];
 // Fixed at the user's tuned values (controls removed to simplify the page)
 const FIX={focus:60,muffle:1000,ttone:0,nq:10,xspr:40,uspr:30,adel:0,alvl:100};
-const MINE={bpm:56,pitch2:910,drop:0,ring:5,focus:60,metal:60,muffle:1000,thump:26,tpitch:70,tlen:86,tsoft:18,ttone:0,coff:0,nlvl:40,nhi:6,nlo:6,nq:10,xlvl:30,xden:12,xspr:40,ulvl:30,uden:50,uspr:30};
+const MINE={bpm:56,pitch2:910,grit:0,ring:5,focus:60,metal:60,muffle:1000,thump:26,tpitch:70,tlen:86,tsoft:18,ttone:0,coff:0,nlvl:40,nhi:6,nlo:6,nq:10,xlvl:30,xden:12,xspr:40,ulvl:30,uden:50,uspr:30};
 const S={};
 D.forEach(d=>{if(d.id)S[d.id]=d.v});Object.assign(S,FIX);
 let BPM=56;
@@ -269,7 +269,7 @@ let BASE=MINE;try{const b=JSON.parse(localStorage.getItem('valveBase5')||'null')
 loadObj(BASE);try{loadObj(JSON.parse(localStorage.getItem('valveClick5')||'{}'))}catch(e){}
 
 const grid=document.getElementById('grid');
-const INFO={"thump":"How loud the thump is compared with the tick. The tick stays at a fixed level, so this sets the balance between the two. Volume turns everything up or down together.","pitch2": "How high the tick sounds. Match it to what you hear. If you can't hear much above 10–11 kHz, keep it below that.", "ring": "How long the tick hangs in the air after it hits. Short is a crisp tick; long rings like a tiny bell.", "drop": "Adds a water-drop quality: the tick bends upward as it fades, like a fingertip tapping a thin puddle.", "metal": "Adds a pure ringing tone, like tapping glass. Most noticeable at lower pitches or with a longer Linger.", "tpitch": "How deep the thump is. Body thumps sit low, around 50–130 Hz. Phone speakers barely play this range, so use headphones to judge it.", "tlen": "How long each thump lasts. Short is a quick tap; long is a heavy, slow thud.", "tsoft": "How the thump starts. Low is a sharp, drum-like hit; high swells in gently, like a fist landing on a pillow.", "bpm": "Sets the speed of the simulated heartbeat only. The masking layers don't depend on your heart rate.", "coff": "When the tick lands relative to the thump. 30 ms after puts it on the thump's peak. Adjust until the two sound like one event.", "nlvl": "A steady bed of soft, even hiss, like distant wind or rain. It covers a little of everything.", "nhi": "Turns the noise up right around your tick's pitch, so it hides the tick without making everything louder. +0 dB is plain pink noise.", "nlo": "Adds low rumble around your thump's pitch. Bone conduction headphones play this weakly.", "xlvl": "Soft random ticks near your tick's pitch, so your real tick gets lost among them. This does most of the hiding.", "xden": "How many rain ticks fall each second. More hides your tick better but sounds busier.", "ulvl": "Soft random low thuds near your thump's pitch, so your real thump blends into a distant rumble.", "uden": "How often the thunder thuds come. Low is occasional far-off rumbles; high becomes continuous rolling thunder.", "vol": "Overall loudness of everything. For long nights, use the lowest level that still hides the click."};
+const INFO={"thump":"How loud the thump is compared with the tick. The tick stays at a fixed level, so this sets the balance between the two. Volume turns everything up or down together.","pitch2": "How high the tick sounds. Match it to what you hear. If you can't hear much above 10–11 kHz, keep it below that.", "ring": "How long the tick hangs in the air after it hits. Short is a crisp tick; long rings like a tiny bell.", "grit": "Makes the tick scratchy instead of clean, like a wristwatch tick. It roughens the tone and adds a faint rattle of tiny strikes, the way gear teeth catch one after another.", "metal": "Adds a pure ringing tone, like tapping glass. Most noticeable at lower pitches or with a longer Linger.", "tpitch": "How deep the thump is. Body thumps sit low, around 50–130 Hz. Phone speakers barely play this range, so use headphones to judge it.", "tlen": "How long each thump lasts. Short is a quick tap; long is a heavy, slow thud.", "tsoft": "How the thump starts. Low is a sharp, drum-like hit; high swells in gently, like a fist landing on a pillow.", "bpm": "Sets the speed of the simulated heartbeat only. The masking layers don't depend on your heart rate.", "coff": "When the tick lands relative to the thump. 30 ms after puts it on the thump's peak. Adjust until the two sound like one event.", "nlvl": "A steady bed of soft, even hiss, like distant wind or rain. It covers a little of everything.", "nhi": "Turns the noise up right around your tick's pitch, so it hides the tick without making everything louder. +0 dB is plain pink noise.", "nlo": "Adds low rumble around your thump's pitch. Bone conduction headphones play this weakly.", "xlvl": "Soft random ticks near your tick's pitch, so your real tick gets lost among them. This does most of the hiding.", "xden": "How many rain ticks fall each second. More hides your tick better but sounds busier.", "ulvl": "Soft random low thuds near your thump's pitch, so your real thump blends into a distant rumble.", "uden": "How often the thunder thuds come. Low is occasional far-off rumbles; high becomes continuous rolling thunder.", "vol": "Overall loudness of everything. For long nights, use the lowest level that still hides the click."};
 const ctlHtml=d=>`<div class="ctl"><div class="lab"><label for="c-${d.id}">${d.l}</label>${INFO[d.id]?`<button type="button" class="info" aria-label="About ${d.l}" aria-expanded="false" aria-controls="tip-${d.id}">i</button>`:''}<output id="o-${d.id}"></output></div>${INFO[d.id]?`<div class="tip" id="tip-${d.id}" role="note" hidden>${INFO[d.id]}</div>`:''}<input type="range" id="c-${d.id}" min="${d.min}" max="${d.max}" step="1" value="${S[d.id]}"></div>`;
 const groups=[];D.forEach(d=>{if(d.solo)return;if(d.sec)groups.push({t:d.sec,n:d.note||'',tab:d.tab,c:[]});else groups[groups.length-1].c.push(d)});
 const volBox=document.getElementById('volBox');volBox.innerHTML=D.filter(d=>d.solo).map(ctlHtml).join('');
@@ -279,24 +279,28 @@ const grpHtml=(g,i)=>`<section class="grp" data-g="${i}"><button type="button" c
 document.getElementById('gMatch').innerHTML=groups.map((g,i)=>g.tab==='match'?grpHtml(g,i):'').join('');
 document.getElementById('gMask').innerHTML=`<section class="grp"><button type="button" class="grp-h" aria-expanded="false" aria-controls="gb-mix"><span class="gh">${ICON.mix}Adjust Mix</span></button><div class="mix" id="gb-mix" hidden>${groups.filter(g=>g.tab==='mask').map(g=>`<div class="mixsub"><h3 class="subh">${ICON[g.t]||''}${g.t}</h3><div class="grid">${g.c.map(ctlHtml).join('')}</div></div>`).join('')}</div></section>`;
 
-const P=()=>({pitch:exp(150,16000,S.pitch2),ring:S.ring/1000,q:S.focus/10,metal:S.metal/100,drop:S.drop/100,thump:S.thump/100,dubp:1,tsoft:S.tsoft/1000,coff:S.coff/1000,ttone:S.ttone/100,tpitch:S.tpitch,tlen:S.tlen/1000,muffle:exp(300,16000,S.muffle),bpm:S.bpm,gap:0,vary:0.02,vol:Math.pow(S.vol/100,2),nlvl:Math.pow(S.nlvl/100,2)*0.8,nhi:S.nhi,nlo:S.nlo,nq:S.nq/10,xlvl:Math.pow(S.xlvl/100,2),xden:S.xden,xspr:S.xspr/100,ulvl:Math.pow(S.ulvl/100,2),uden:S.uden/60,uspr:S.uspr/200,adel:S.adel/10000,alvl:S.alvl/100});
+const P=()=>({pitch:exp(150,16000,S.pitch2),ring:S.ring/1000,q:S.focus/10,metal:S.metal/100,grit:S.grit/100,thump:S.thump/100,dubp:1,tsoft:S.tsoft/1000,coff:S.coff/1000,ttone:S.ttone/100,tpitch:S.tpitch,tlen:S.tlen/1000,muffle:exp(300,16000,S.muffle),bpm:S.bpm,gap:0,vary:0.02,vol:Math.pow(S.vol/100,2),nlvl:Math.pow(S.nlvl/100,2)*0.8,nhi:S.nhi,nlo:S.nlo,nq:S.nq/10,xlvl:Math.pow(S.xlvl/100,2),xden:S.xden,xspr:S.xspr/100,ulvl:Math.pow(S.ulvl/100,2),uden:S.uden/60,uspr:S.uspr/200,adel:S.adel/10000,alvl:S.alvl/100});
 
 let R=Math.random;
 const seeded=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 function noise(ctx){const n=Math.ceil(ctx.sampleRate*0.6),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
 function click(ctx,dest,t,lvl,p,nb){
   const s=ctx.createBufferSource();s.buffer=nb;
-  const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=Math.min(p.pitch,ctx.sampleRate/2-500);bp.Q.value=p.q;
-  const g=ctx.createGain(),a=lvl*(1-p.metal*0.7)*Math.sqrt(p.q)*1.4;
+  const q=p.q*(1-0.8*(p.grit||0)),bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=Math.min(p.pitch,ctx.sampleRate/2-500);bp.Q.value=q;
+  const g=ctx.createGain(),a=lvl*(1-p.metal*0.7)*Math.sqrt(q)*1.4;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.0006);g.gain.setTargetAtTime(0,t+0.0006,p.ring/3);
   s.connect(bp).connect(g).connect(dest);s.start(t);s.stop(t+p.ring*3+0.05);
   if(p.metal>0){const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.value=Math.min(p.pitch,ctx.sampleRate/2-500);
     og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(lvl*p.metal*0.6,t+0.0006);og.gain.setTargetAtTime(0,t+0.0006,p.ring/1.5);
     o.connect(og).connect(dest);o.start(t);o.stop(t+p.ring*5+0.05)}
-  if(p.drop>0){const o=ctx.createOscillator(),og=ctx.createGain(),L=Math.max(0.012,p.ring*2.5),top=Math.min(p.pitch*1.5,ctx.sampleRate/2-500);
-    o.frequency.setValueAtTime(Math.min(p.pitch*0.6,top),t);o.frequency.exponentialRampToValueAtTime(top,t+L);
-    og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(lvl*p.drop*0.7,t+0.002);og.gain.setTargetAtTime(0,t+0.002,L/3);
-    o.connect(og).connect(dest);o.start(t);o.stop(t+L*2+0.05)}
+  if(p.grit>0){// watch-escapement rattle: a few tiny, uneven, broadband strikes right after the main hit
+    const n=1+Math.round(p.grit*2);let dt=0;
+    for(let i=0;i<n;i++){dt+=0.0018+Math.random()*0.0025;
+      const s2=ctx.createBufferSource();s2.buffer=nb;const hp=ctx.createBiquadFilter();hp.type='bandpass';
+      hp.frequency.value=Math.min(p.pitch*(0.75+Math.random()*0.6),ctx.sampleRate/2-500);hp.Q.value=Math.max(0.7,q*0.6);
+      const g2=ctx.createGain(),a2=a*p.grit*(0.75-i*0.18)*(0.7+Math.random()*0.5),r2=Math.min(p.ring,0.004)*0.6+0.0004,t2=t+dt;
+      g2.gain.setValueAtTime(0,t2);g2.gain.linearRampToValueAtTime(a2,t2+0.0003);g2.gain.setTargetAtTime(0,t2+0.0003,r2/3);
+      s2.connect(hp).connect(g2).connect(dest);s2.start(t2,Math.random()*0.4);s2.stop(t2+r2*3+0.02)}}
 }
 // Recorded-heartbeat style: muffled low rumble + a few damped, uneven resonances, no pitch sweep,
 // two overlapping components per sound, and small beat-to-beat variation (real hearts are never identical)
@@ -486,7 +490,7 @@ const sum=document.getElementById('summary');
 function update(id){
   D.forEach(d=>{if(d.id)document.getElementById('o-'+d.id).textContent=d.f(S[d.id])});
   const p=P();
-  sum.textContent=`My click: pitch ${Math.round(p.pitch)} Hz, linger ${S.ring} ms, wetness ${S.drop}%, glassiness ${S.metal}%, thump ${S.thump}% at ${S.tpitch} Hz for ${S.tlen} ms, cushioning ${S.tsoft} ms, heart rate ${S.bpm} bpm, click ${D.find(d=>d.id==='coff').f(S.coff)}, pink noise ${S.nlvl}% with +${S.nhi} dB at the tick and +${S.nlo} dB at the thump, tick rain ${S.xlvl}% at ${S.xden} per second, thump thunder ${S.ulvl}% at ${S.uden} per minute.`;
+  sum.textContent=`My click: pitch ${Math.round(p.pitch)} Hz, linger ${S.ring} ms, grit ${S.grit}%, glassiness ${S.metal}%, thump ${S.thump}% at ${S.tpitch} Hz for ${S.tlen} ms, cushioning ${S.tsoft} ms, heart rate ${S.bpm} bpm, click ${D.find(d=>d.id==='coff').f(S.coff)}, pink noise ${S.nlvl}% with +${S.nhi} dB at the tick and +${S.nlo} dB at the thump, tick rain ${S.xlvl}% at ${S.xden} per second, thump thunder ${S.ulvl}% at ${S.uden} per minute.`;
   apply();
   try{localStorage.setItem('valveClick5',JSON.stringify(S))}catch(e){}
   if(id==='bpm'||id==='init'||id==='base'||id==='import')try{draw()}catch(e){}
@@ -503,7 +507,7 @@ const lg=(v,lo,hi)=>Math.round(1000*Math.log(v/lo)/Math.log(hi/lo));
 const PROF=[ // [section, key, slider id, toUnits, fromUnits]
  ['click','tickPitchHz','pitch2',r=>Math.round(exp(150,16000,r)),v=>lg(v,150,16000)],
  ['click','ringMs','ring',r=>r,v=>v],
- ['click','wetnessPct','drop',r=>r,v=>v],
+ ['click','gritPct','grit',r=>r,v=>v],
  ['click','metallicPct','metal',r=>r,v=>v],
  ['click','thumpPct','thump',r=>r,v=>v],
  ['click','thumpHz','tpitch',r=>r,v=>v],
