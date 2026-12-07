@@ -209,9 +209,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
       </div>
       <small class="saved" id="baseMsg" role="status"></small>
       <div id="pasteBox" hidden>
-        <label for="pasteTxt" class="hint">Paste profile JSON:</label>
+        <label for="pasteTxt" class="hint">Paste your copied settings here:</label>
         <textarea id="pasteTxt" rows="6" spellcheck="false"></textarea>
-        <div class="tgs"><button class="tg" id="pasteLoad" type="button"><span class="t">Load Pasted Profile</span></button><button class="tg" id="pasteCancel" type="button"><span class="t">Cancel</span></button></div>
+        <div class="tgs"><button class="tg" id="pasteLoad" type="button"><span class="t">Load Settings</span></button><button class="tg" id="pasteCancel" type="button"><span class="t">Cancel</span></button></div>
       </div>
       <small class="saved" id="profMsg" role="status"></small>
       <h3 class="subh"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12.2A6.5 6.5 0 0 1 7.8 4a6.5 6.5 0 1 0 8.2 8.2z"/></g></svg>Appearance</h3>
@@ -595,17 +595,17 @@ function profJSON(){const o={format:'valve-click-profile',version:1,name:'My pro
 const profMsg=document.getElementById('profMsg');
 const pmsg=t=>{profMsg.textContent=t;clearTimeout(pmsg.t);pmsg.t=setTimeout(()=>profMsg.textContent='',5000)};
 function applyProfile(txt){
-  let o;try{o=JSON.parse(txt)}catch(e){pmsg('That isn\'t valid JSON, so nothing was changed.');return}
-  if(!o||o.format!=='valve-click-profile'){pmsg('That file isn\'t a valve click profile, so nothing was changed.');return}
-  if(+o.version>1)pmsg('This profile is from a newer version; loading what this page understands.');
+  let o;try{o=JSON.parse(txt)}catch(e){pmsg('That text isn\'t complete ValveCalm settings. Copy them again and paste the whole thing.');return}
+  if(!o||o.format!=='valve-click-profile'){pmsg('That doesn\'t look like ValveCalm settings, so nothing was changed.');return}
+  if(+o.version>1)pmsg('These settings are from a newer version of ValveCalm; loading what this version understands.');
   let n=0;PROF.forEach(([sec,k,id,,from])=>{const v=o[sec]&&o[sec][k];if(typeof v!=='number'||!isFinite(v))return;
     const d=D.find(x=>x.id===id),r=Math.min(d.max,Math.max(d.min,Math.round(from(v))));S[id]=r;const el=document.getElementById('c-'+id);if(el)el.value=r;n++});
-  if(!n){pmsg('No usable settings were found in that profile.');return}
-  update('import');pmsg(`Loaded ${n} settings${o.name?' from “'+String(o.name).slice(0,60)+'”':''}. Press Save under Baseline to keep them.`)}
+  if(!n){pmsg('No ValveCalm settings were found in what you pasted.');return}
+  update('import');pmsg(`Loaded ${n} settings${o.name?' from “'+String(o.name).slice(0,60)+'”':''}. Press Save under My Baseline to keep them.`)}
 const dlProf=document.getElementById('dlProf');
 (async()=>{try{const dl=await claude.use('downloads');if(!dl)return;dlProf.hidden=false;
   dlProf.addEventListener('click',async()=>{try{await dl.save({filename:'valvecalm-profile.json',data:profJSON()});pmsg('Profile saved.')}catch(e){pmsg('The download didn\'t go through. Use Copy instead.')}})}catch(e){}})();
-document.getElementById('cpProf').addEventListener('click',()=>{try{navigator.clipboard.writeText(profJSON()).then(()=>pmsg('Profile copied.'),()=>{openPaste(profJSON());pmsg('Couldn\'t copy automatically; select the text below and copy it.')})}catch(e){openPaste(profJSON())}});
+document.getElementById('cpProf').addEventListener('click',()=>{try{navigator.clipboard.writeText(profJSON()).then(()=>pmsg('Settings copied. Paste them on another phone, or keep them in a note.'),()=>{openPaste(profJSON());pmsg('Couldn\'t copy automatically; select the text below and copy it.')})}catch(e){openPaste(profJSON())}});
 document.getElementById('imLbl').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('imFile').click()}});
 document.getElementById('imFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
   if(f.size>200000){pmsg('That file is too large to be a profile.');return}
@@ -638,7 +638,7 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
-const VERSION='0.9.20',UPDATED='Dec 7, 2026';
+const VERSION='0.9.21',UPDATED='Dec 7, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
 // ----- update check: compare with version.json on the server when opened or brought back to the front -----
 {const upd=document.getElementById('upd');let last=0;
