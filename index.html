@@ -20,6 +20,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="ValveCalm">
+<script>try{var t=localStorage.getItem('vcTheme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1317" media="(prefers-color-scheme: dark)">
 
@@ -143,6 +144,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
 #p-profile .tgs{display:grid;grid-template-columns:1fr 1fr}
 #p-profile .tg{justify-content:flex-start}
 .nw{white-space:nowrap}
+#p-profile .tgs.thm{grid-template-columns:1fr 1fr 1fr}
 </style>
 </head>
 <body>
@@ -206,6 +208,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
         <input id="imFile" type="file" accept=".json,application/json" hidden>
       </div>
       <small class="saved" id="baseMsg" role="status"></small>
+      <h3 class="subh"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12.2A6.5 6.5 0 0 1 7.8 4a6.5 6.5 0 1 0 8.2 8.2z"/></g></svg>Appearance</h3>
+      <p class="hint">Auto follows your phone's light or dark setting.</p>
+      <div class="tgs thm">
+        <button class="tg" type="button" data-theme="auto" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6.5"/></g><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg><span class="t">Auto</span></button>
+        <button class="tg" type="button" data-theme="dark" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12.2A6.5 6.5 0 0 1 7.8 4a6.5 6.5 0 1 0 8.2 8.2z"/></g></svg><span class="t">Dark</span></button>
+        <button class="tg" type="button" data-theme="light" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.9M10 15.9v1.9M2.2 10h1.9M15.9 10h1.9M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3"/></g></svg><span class="t">Light</span></button>
+      </div>
       <div id="pasteBox" hidden>
         <label for="pasteTxt" class="hint">Paste profile JSON:</label>
         <textarea id="pasteTxt" rows="6" spellcheck="false"></textarea>
@@ -629,7 +638,7 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
-const VERSION='0.9.18',UPDATED='Dec 7, 2026';
+const VERSION='0.9.19',UPDATED='Dec 7, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
 // ----- update check: compare with version.json on the server when opened or brought back to the front -----
 {const upd=document.getElementById('upd');let last=0;
@@ -640,6 +649,16 @@ document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATE
    try{const rs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];for(const r of rs)await r.update()}catch(e){}
    try{if(window.caches)for(const k of await caches.keys())await caches.delete(k)}catch(e){}
    location.reload()})}
+
+// ----- appearance: Auto follows the phone; Dark or Light overrides it -----
+{const metas=[...document.querySelectorAll('meta[name=theme-color]')],orig=metas.map(m=>m.content),btns=[...document.querySelectorAll('.thm .tg')];
+ const set=(t,save)=>{const r=document.documentElement;if(t==='dark'||t==='light')r.dataset.theme=t;else{delete r.dataset.theme;t='auto'}
+   metas.forEach((m,i)=>m.content=t==='auto'?orig[i]:(t==='dark'?'#0e1317':'#ffffff'));
+   btns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===t));
+   if(save)try{localStorage.setItem('vcTheme',t)}catch(e){}
+   try{draw()}catch(e){}};
+ let cur='auto';try{cur=localStorage.getItem('vcTheme')||'auto'}catch(e){}
+ set(cur,false);btns.forEach(b=>b.addEventListener('click',()=>set(b.dataset.theme,true)))}
 // ----- Home Screen setup: show the steps for this phone, or a done line if installed -----
 {const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
   os=ios?(/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)?'ios-other':'ios-safari'):/Android/.test(ua)?'android':'',
