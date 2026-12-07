@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://valvecalm.github.io/sitemap.xml
