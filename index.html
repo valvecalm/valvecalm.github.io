@@ -119,6 +119,11 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
 .about ul.layers{list-style:none;padding-left:0}
 .about ul.layers li{display:flex;gap:10px;align-items:flex-start}
 .about ul.layers svg{width:20px;height:20px;flex:none;margin-top:2px}
+.hs h4{margin:14px 0 4px;font-size:15px}
+.hs ol{margin-top:4px}
+.inl{width:17px;height:17px;vertical-align:-3px}
+.hsdone{font-weight:600}
+.hsmore{margin:6px 0 0;font-size:14px}
 </style>
 </head>
 <body>
@@ -218,6 +223,23 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
         <li><b>Set a sleep timer.</b> 30 to 60 minutes is usually enough to fall asleep.</li>
         <li><b>Save it.</b> On the Profile tab, press Save. Use Download or Copy to keep a backup or move it to another phone.</li>
       </ol>
+      <h3 id="hsH">Add to Your Home Screen</h3>
+      <p id="hsDone" class="hsdone" hidden>ValveCalm is on your Home Screen ✓</p>
+      <div id="hsSteps">
+        <div class="hs" data-os="ios-safari"><h4>iPhone · Safari</h4><ol>
+          <li>Tap Share <svg class="inl" viewBox="0 0 20 20" aria-label="Share"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5v10M6.5 6 10 2.5 13.5 6"/><path d="M6.5 9H5v8.5h10V9h-1.5"/></g></svg> at the bottom of the screen. If you don't see it, tap <b>···</b> first.</li>
+          <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+          <li>Leave <b>Open as Web App</b> on, then tap <b>Add</b>.</li></ol></div>
+        <div class="hs" data-os="ios-other"><h4>iPhone · Chrome or another browser</h4><ol>
+          <li>Tap Share <svg class="inl" viewBox="0 0 20 20" aria-label="Share"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5v10M6.5 6 10 2.5 13.5 6"/><path d="M6.5 9H5v8.5h10V9h-1.5"/></g></svg> (in Chrome it's at the top right, next to the address).</li>
+          <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+          <li>Tap <b>Add</b>.</li></ol></div>
+        <div class="hs" data-os="android"><h4>Android · Chrome</h4><ol>
+          <li>Tap the <b>⋮</b> menu at the top right.</li>
+          <li>Tap <b>Add to home screen</b>, then <b>Install</b>.</li></ol></div>
+        <p class="hsmore"><button type="button" class="linkbtn" id="hsAll">Show steps for other phones</button></p>
+      </div>
+      <p>Updates arrive on their own. If something looks out of date, close ValveCalm and open it again.</p>
       <h3>Feedback</h3>
       <p>Ideas, problems, or a setting that worked for your valve? I'd love to hear from you: <a href="mailto:ValveCalm@gmail.com?subject=ValveCalm%20feedback">ValveCalm@gmail.com</a></p>
     </section>
@@ -589,6 +611,15 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
   try{navigator.clipboard.writeText(sum.textContent).then(done,()=>{copyBtn.textContent='Select the text to copy'})}catch(e){copyBtn.textContent='Select the text to copy'}});
 update('init');
 }
+
+// ----- Home Screen setup: show the steps for this phone, or a done line if installed -----
+{const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+  os=ios?(/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)?'ios-other':'ios-safari'):/Android/.test(ua)?'android':'',
+  inst=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,
+  boxes=[...document.querySelectorAll('.hs')],all=document.getElementById('hsAll'),steps=document.getElementById('hsSteps');
+ const show=every=>{boxes.forEach(b=>b.hidden=!(every||!os||b.dataset.os===os));all.parentElement.hidden=every||!os};
+ if(inst){document.getElementById('hsDone').hidden=false;steps.hidden=true}
+ show(false);all.addEventListener('click',()=>show(true))}
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
 </body>
