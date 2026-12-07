@@ -264,9 +264,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
       <p class="ver">ValveCalm <span id="verNum"></span></p>
     </section>
   </div>
-
-
-  <p class="note">Start with your phone's volume low.</p>
 </main>
 
 <script>
@@ -632,7 +629,7 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
-const VERSION='0.9.16',UPDATED='Dec 7, 2026';
+const VERSION='0.9.17',UPDATED='Dec 7, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
 // ----- update check: compare with version.json on the server when opened or brought back to the front -----
 {const upd=document.getElementById('upd');let last=0;
