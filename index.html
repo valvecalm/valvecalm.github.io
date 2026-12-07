@@ -62,8 +62,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .about p{margin:0 0 10px}
 .about ul,.about ol{margin:0 0 10px;padding-left:22px}
 .about li{margin:6px 0}
-.about .sig{color:var(--mute);font-style:italic}
-.about .sig::before{content:"— "}
 .about .caution{background:var(--panel);border-radius:12px;padding:12px 14px;margin-top:18px;font-size:15px}
 .about .ii{display:inline-flex;width:18px;height:18px;border:1.5px solid var(--mute);border-radius:50%;align-items:center;justify-content:center;font:italic 700 11px/1 Georgia,serif;color:var(--mute);vertical-align:-3px}
 @media(max-width:480px){.tabs button[role=tab]{padding:10px 12px;font-size:17px}}
@@ -119,6 +117,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
 @media(max-width:600px){.fig{min-height:110px}}
 
 #p-about a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.about ul.layers{list-style:none;padding-left:0}
+.about ul.layers li{display:flex;gap:10px;align-items:flex-start}
+.about ul.layers svg{width:20px;height:20px;flex:none;margin-top:2px}
 </style>
 </head>
 <body>
@@ -201,15 +202,14 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
       </ul>
       <h3>The idea: hide the click, don't fight it</h3>
       <p>The brain is very good at noticing a sharp sound against silence, and much worse at picking one out of a crowd of similar sounds. ValveCalm builds a soft, personal storm around your click:</p>
-      <ul>
-        <li><b>Tick Rain</b> scatters gentle ticks near your click's pitch, so the real one gets lost among them.</li>
-        <li><b>Thump Thunder</b> blends the low thump into a distant rumble.</li>
-        <li><b>Pink Noise</b> adds a soft bed of sound, aimed at your click's pitches so it can stay quiet.</li>
+      <ul class="layers">
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 3.32C7.80 7.00 8.14 8.96 5.5 9.99C2.86 8.96 3.20 7.00 5.5 3.32Z M13.5 1.32C15.80 5.00 16.14 6.96 13.5 7.99C10.86 6.96 11.20 5.00 13.5 1.32Z M9.5 10.32C11.80 14.00 12.14 15.96 9.5 16.99C6.86 15.96 7.20 14.00 9.5 10.32Z" fill="var(--rain)"/></svg><span><b>Tick Rain</b> scatters gentle ticks near your click's pitch, so the real one gets lost among them.</span></li>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.8 1.5 4.2 11h4.9l-1.6 7.5 7.9-10.2h-5.1l1.5-6.8Z" fill="var(--bolt)"/></svg><span><b>Thump Thunder</b> blends the low thump into a distant rumble.</span></li>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="var(--pink)" stroke-width="1.8" stroke-linecap="round"><path d="M2 7.5c2-3 4-3 6 0s4 3 6 0 3-2.5 4-1.5"/><path d="M2 13c2-3 4-3 6 0s4 3 6 0 3-2.5 4-1.5"/></g></svg><span><b>Pink Noise</b> adds a soft bed of sound, aimed at your click's pitches so it can stay quiet.</span></li>
       </ul>
       <p>Because it's tuned to your click, it can work at a lower volume than generic white noise.</p>
       <h3>Why bone conduction headphones</h3>
       <p>Bone conduction headphones send sound through the cheekbones, the same path the click takes, and leave your ears open, so nothing traps or amplifies the body sound. In my experience they're the key to making this work, and they're comfortable to fall asleep in. They play deep bass weakly, so the thump is harder to cover than the tick.</p>
-      <p class="sig">A fellow valve patient</p>
       <h2>How to Use</h2>
       <ol>
         <li><b>Put on your headphones.</b> Bone conduction is recommended. Start with your phone's volume low; its volume buttons control everything.</li>
@@ -219,13 +219,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
         <li><b>Set a sleep timer.</b> 30 to 60 minutes is usually enough to fall asleep.</li>
         <li><b>Save it.</b> On the Profile tab, press Save. Use Download or Copy to keep a backup or move it to another phone.</li>
       </ol>
-      <h3>Tips</h3>
-      <ul>
-        <li>On an iPhone, if there's no sound, check the ring/silent switch.</li>
-        <li>You can lock your phone. ValveCalm keeps playing and shows play/pause on the lock screen.</li>
-        <li>Lying on your right side or back often makes the beat less noticeable than lying on your left.</li>
-        <li>The <span class="ii">i</span> icons explain each slider.</li>
-      </ul>
       <p class="caution"><b>Please note:</b> ValveCalm is a comfort tool, not a medical device or treatment. If your valve's sound ever changes (louder, softer, irregular or missing), tell your cardiologist. Keep the volume as low as works, especially over long nights.</p>
       <h3>Feedback</h3>
       <p>Ideas, problems, or a setting that worked for your valve? I'd love to hear from you: <a href="mailto:ValveCalm@gmail.com?subject=ValveCalm%20feedback">ValveCalm@gmail.com</a></p>
