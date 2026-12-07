@@ -137,6 +137,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
 .inl{width:17px;height:17px;vertical-align:-3px}
 .hsdone{font-weight:600}
 .hsmore{margin:6px 0 0;font-size:14px}
+.ver{margin-top:22px;font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -255,6 +256,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
       <p>Updates arrive on their own. If something looks out of date, close ValveCalm and open it again.</p>
       <h3>Feedback</h3>
       <p>Ideas, problems, or a setting that worked for your valve? I'd love to hear from you: <a href="mailto:ValveCalm@gmail.com?subject=ValveCalm%20feedback">ValveCalm@gmail.com</a></p>
+      <p class="ver">ValveCalm <span id="verNum"></span></p>
     </section>
   </div>
 
@@ -625,6 +627,8 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
+const VERSION='0.9.0',UPDATED='Dec 7, 2026';
+document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
 // ----- Home Screen setup: show the steps for this phone, or a done line if installed -----
 {const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
   os=ios?(/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)?'ios-other':'ios-safari'):/Android/.test(ua)?'android':'',
