@@ -326,7 +326,7 @@ const grpHtml=(g,i)=>`<section class="grp" data-g="${i}"><button type="button" c
 document.getElementById('gMatch').innerHTML=groups.map((g,i)=>g.tab==='match'?grpHtml(g,i):'').join('');
 document.getElementById('gMask').innerHTML=`<section class="grp"><button type="button" class="grp-h" aria-expanded="false" aria-controls="gb-mix"><span class="gh">${ICON.mix}Adjust Mix</span></button><div class="mix" id="gb-mix" hidden>${groups.filter(g=>g.tab==='mask').map(g=>`<div class="mixsub"><h3 class="subh">${ICON[g.t]||''}${g.t}</h3><div class="grid">${g.c.map(ctlHtml).join('')}</div></div>`).join('')}</div></section>`;
 
-const P=()=>({pitch:exp(150,16000,S.pitch2),ring:S.ring/1000,q:S.focus/10,metal:S.metal/100,grit:S.grit/100,tick:Math.pow(S.tlvl/70,2),thump:Math.pow(S.hlvl/70,2),dubp:1,tsoft:S.tsoft/1000,coff:S.coff/1000,ttone:S.ttone/100,tpitch:S.tpitch,tlen:S.tlen/1000,muffle:exp(300,16000,S.muffle),bpm:S.bpm,gap:0,vary:0.02,vol:0.4225,nlvl:Math.pow(S.nlvl/100,2)*0.8,nhi:S.nhi,nlo:S.nlo,nq:S.nq/10,xlvl:Math.pow(S.xlvl/100,2),xden:S.xden,xspr:S.xspr/100,ulvl:Math.pow(S.ulvl/100,2),uden:S.uden/60,uspr:S.uspr/200,adel:S.adel/10000,alvl:S.alvl/100});
+const P=()=>({pitch:exp(150,16000,S.pitch2),ring:S.ring/1000,q:S.focus/10,metal:S.metal/100,grit:S.grit/100,tick:Math.pow(S.tlvl/70,2),thump:Math.pow(S.hlvl/70,2)*0.5,dubp:1,tsoft:S.tsoft/1000,coff:S.coff/1000,ttone:S.ttone/100,tpitch:S.tpitch,tlen:S.tlen/1000,muffle:exp(300,16000,S.muffle),bpm:S.bpm,gap:0,vary:0.02,vol:0.4225,nlvl:Math.pow(S.nlvl/100,2)*0.8,nhi:S.nhi,nlo:S.nlo,nq:S.nq/10,xlvl:Math.pow(S.xlvl/100,2),xden:S.xden,xspr:S.xspr/100,ulvl:Math.pow(S.ulvl/100,2),uden:S.uden/60,uspr:S.uspr/200,adel:S.adel/10000,alvl:S.alvl/100});
 
 let R=Math.random;
 const seeded=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -638,7 +638,7 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
-const VERSION='0.9.21',UPDATED='Dec 7, 2026';
+const VERSION='0.9.22',UPDATED='Dec 7, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
 // ----- update check: compare with version.json on the server when opened or brought back to the front -----
 {const upd=document.getElementById('upd');let last=0;
