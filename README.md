@@ -14,6 +14,7 @@ Android: menu > Install app). It then opens full screen with its own icon and wo
 ## Files
 
 - `index.html`: the whole app (no build step, no server, no tracking)
+- `favicon.ico`, `favicon.svg`, `favicon-*.png`: browser tab icon (heart only, for small sizes)
 - `manifest.webmanifest`, `*.png`, `icon.svg`: app name and home-screen icons
 - `og-image.png`, `robots.txt`, `sitemap.xml`: link previews and search engines
 - `sw.js`: offline support. Bump `CACHE` when publishing changes so installed copies update.
