@@ -141,6 +141,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
 .hsmore{margin:6px 0 0;font-size:14px}
 .ver{margin-top:22px;font-size:13px;color:var(--mute)}
 .upd{margin:10px 0 4px;padding:10px 14px;border-radius:12px;background:var(--panel);font-size:15px}
+#p-profile .tgs{display:grid;grid-template-columns:1fr 1fr}
+#p-profile .tg{justify-content:flex-start}
 </style>
 </head>
 <body>
@@ -187,23 +189,24 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
     </section>
 
     <section class="panel" id="p-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
-      <p class="lede">Keep your current sound and mix as your baseline, or move it between devices as a profile file.</p>
-      <h3 class="subh"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z"/></g></svg>Baseline</h3>
-      <p class="hint">Saved in this browser. Restore brings back your last saved sound and mix.</p>
+      <p class="lede">Start from the default sound, or keep your own baseline and move it between phones.</p>
+      <h3 class="subh"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.2 10 3.5l7 5.7"/><path d="M5 8v8.5h10V8"/></g></svg>Default</h3>
+      <p class="hint">ValveCalm's built-in starting sound and mix.</p>
+      <div class="tgs">
+        <button class="tg" id="useDefault" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.2 10 3.5l7 5.7"/><path d="M5 8v8.5h10V8"/></g></svg><span class="t">Use Default</span></button>
+      </div>
+      <h3 class="subh"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z"/></g></svg>My Baseline</h3>
+      <p class="hint">Saved in this browser. Save keeps your current sound and mix, and Restore brings it back. Copy and Paste move it to another phone or share it as text.</p>
       <div class="tgs">
         <button class="tg" id="saveBase" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z"/></g></svg><span class="t">Save</span></button>
         <button class="tg" id="loadBase" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 10a5.8 5.8 0 1 0 1.9-4.3"/><path d="M5.6 2.6v3.6h3.6"/></g></svg><span class="t">Restore</span></button>
+        <button class="tg" id="cpProf" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="9.5" rx="1.8"/><path d="M13 7V5.3a1.8 1.8 0 0 0-1.8-1.8H5.3A1.8 1.8 0 0 0 3.5 5.3v5.9A1.8 1.8 0 0 0 5.3 13H7"/></g></svg><span class="t">Copy</span></button>
+        <button class="tg" id="pasteProf" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4" width="11" height="13.5" rx="1.8"/><path d="M7.5 4V2.8h5V4M7.5 9h5M7.5 12.5h3.5"/></g></svg><span class="t">Paste</span></button>
+        <button class="tg" id="dlProf" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9.2M6.2 8.6l3.8 3.8 3.8-3.8M4 16.5h12"/></g></svg><span class="t">Download</span></button>
+        <label class="tg filebtn" hidden for="imFile" tabindex="0" id="imLbl"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.6V3.4M6.2 7.2l3.8-3.8 3.8 3.8M4 16.5h12"/></g></svg><span class="t">Import</span></label>
+        <input id="imFile" type="file" accept=".json,application/json" hidden>
       </div>
       <small class="saved" id="baseMsg" role="status"></small>
-      <h3 class="subh"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9.2M6.2 8.6l3.8 3.8 3.8-3.8M4 16.5h12"/></g></svg>Profile File</h3>
-      <p class="hint">A small file with your settings, for another phone, a backup, or to share.</p>
-      <div class="tgs">
-        <button class="tg" id="dlProf" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9.2M6.2 8.6l3.8 3.8 3.8-3.8M4 16.5h12"/></g></svg><span class="t">Download</span></button>
-        <button class="tg" id="cpProf" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="9.5" rx="1.8"/><path d="M13 7V5.3a1.8 1.8 0 0 0-1.8-1.8H5.3A1.8 1.8 0 0 0 3.5 5.3v5.9A1.8 1.8 0 0 0 5.3 13H7"/></g></svg><span class="t">Copy</span></button>
-        <label class="tg filebtn" for="imFile" tabindex="0" id="imLbl"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.6V3.4M6.2 7.2l3.8-3.8 3.8 3.8M4 16.5h12"/></g></svg><span class="t">Import</span></label>
-        <input id="imFile" type="file" accept=".json,application/json" hidden>
-        <button class="tg" id="pasteProf" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4" width="11" height="13.5" rx="1.8"/><path d="M7.5 4V2.8h5V4M7.5 9h5M7.5 12.5h3.5"/></g></svg><span class="t">Paste</span></button>
-      </div>
       <div id="pasteBox" hidden>
         <label for="pasteTxt" class="hint">Paste profile JSON:</label>
         <textarea id="pasteTxt" rows="6" spellcheck="false"></textarea>
@@ -241,7 +244,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
         <li><b>Build your mix.</b> On the Sleep tab, turn on Tick Rain first, since it does most of the work, then Pink Noise and Thump Thunder if they help. To test the mix, start Play Beat on the Tune tab first; it keeps playing while you switch to Sleep.</li>
         <li><b>Test against your real click.</b> Stop the simulated heartbeat and listen in a quiet room. Fine-tune in Adjust Mix, then lower the phone volume until the click just starts to show, and nudge it back up.</li>
         <li><b>Set a sleep timer.</b> 30 to 60 minutes is usually enough to fall asleep.</li>
-        <li><b>Save it.</b> On the Profile tab, press Save. Use Download or Copy to keep a backup or move it to another phone.</li>
+        <li><b>Save it.</b> On the Profile tab, press Save under My Baseline. Use Copy to keep a backup or move it to another phone, and Use Default to start over.</li>
       </ol>
       <h3 id="hsH">Add to Your Home Screen</h3>
       <p id="hsDone" class="hsdone" hidden>ValveCalm is on your Home Screen ✓</p>
@@ -562,6 +565,7 @@ function update(id){
 grid.addEventListener('input',e=>{const id=e.target.id.slice(2);if(id in S){S[id]=+e.target.value;update(id)}});
 const baseMsg=document.getElementById('baseMsg');
 const msg=t=>{baseMsg.textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>baseMsg.textContent='',3000)};
+document.getElementById('useDefault').addEventListener('click',()=>{loadObj(MINE);for(const k in MINE){const el=document.getElementById('c-'+k);if(el)el.value=S[k]}update('base');msg('Default sound and mix restored.')});
 document.getElementById('loadBase').addEventListener('click',()=>{loadObj(BASE);for(const k in BASE){const el=document.getElementById('c-'+k);if(el)el.value=S[k]}update('base');msg('Baseline restored.')});
 document.getElementById('saveBase').addEventListener('click',()=>{const b={};for(const k in MINE)b[k]=S[k];try{localStorage.setItem('valveBase5',JSON.stringify(b));BASE=b;msg('Saved as your baseline in this browser.')}catch(e){msg('Could not save here. Copy your settings instead.')}});
 // ----- profile JSON (real units, versioned) -----
@@ -633,7 +637,7 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
-const VERSION='0.9.8',UPDATED='Dec 7, 2026';
+const VERSION='0.9.9',UPDATED='Dec 7, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
 // ----- update check: compare with version.json on the server when opened or brought back to the front -----
 {const upd=document.getElementById('upd');let last=0;
