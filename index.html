@@ -210,7 +210,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
 
     <section class="panel about" id="p-about" role="tabpanel" aria-labelledby="tab-about" hidden>
       <h2>Why ValveCalm</h2>
-      <p>I have a mechanical heart valve, and it clicks with every heartbeat. During the day I barely notice it. At night, when the room goes quiet, it's hard to tune out, and it can make falling asleep difficult. I built ValveCalm to help with that, and I hope it helps you too.</p>
+      <p>I have a mechanical heart valve. During the day I barely notice it. At night, when the room goes quiet, it's hard to tune out, and it can make falling asleep difficult. I built ValveCalm to help with that, and I hope it helps you too.</p>
+      <p><b>ValveCalm is free and ad-free, and it will stay that way.</b> No sign-up, no catch. I made it for people in the same position I'm in.</p>
       <h3>Why the usual fixes fall short</h3>
       <p>Most sounds reach us through the air. A valve click mostly travels through the body: bone and tissue carry it straight to the inner ear. That changes what works.</p>
       <ul>
@@ -627,7 +628,7 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
-const VERSION='0.9.3',UPDATED='Dec 7, 2026';
+const VERSION='0.9.4',UPDATED='Dec 7, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
 // ----- Home Screen setup: show the steps for this phone, or a done line if installed -----
 {const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
