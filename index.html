@@ -208,6 +208,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
         <input id="imFile" type="file" accept=".json,application/json" hidden>
       </div>
       <small class="saved" id="baseMsg" role="status"></small>
+      <div id="pasteBox" hidden>
+        <label for="pasteTxt" class="hint">Paste profile JSON:</label>
+        <textarea id="pasteTxt" rows="6" spellcheck="false"></textarea>
+        <div class="tgs"><button class="tg" id="pasteLoad" type="button"><span class="t">Load Pasted Profile</span></button><button class="tg" id="pasteCancel" type="button"><span class="t">Cancel</span></button></div>
+      </div>
+      <small class="saved" id="profMsg" role="status"></small>
       <h3 class="subh"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12.2A6.5 6.5 0 0 1 7.8 4a6.5 6.5 0 1 0 8.2 8.2z"/></g></svg>Appearance</h3>
       <p class="hint">Auto follows your phone's light or dark setting.</p>
       <div class="tgs thm">
@@ -215,12 +221,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
         <button class="tg" type="button" data-theme="dark" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12.2A6.5 6.5 0 0 1 7.8 4a6.5 6.5 0 1 0 8.2 8.2z"/></g></svg><span class="t">Dark</span></button>
         <button class="tg" type="button" data-theme="light" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.9M10 15.9v1.9M2.2 10h1.9M15.9 10h1.9M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3"/></g></svg><span class="t">Light</span></button>
       </div>
-      <div id="pasteBox" hidden>
-        <label for="pasteTxt" class="hint">Paste profile JSON:</label>
-        <textarea id="pasteTxt" rows="6" spellcheck="false"></textarea>
-        <div class="tgs"><button class="tg" id="pasteLoad" type="button"><span class="t">Load Pasted Profile</span></button><button class="tg" id="pasteCancel" type="button"><span class="t">Cancel</span></button></div>
-      </div>
-      <small class="saved" id="profMsg" role="status"></small>
       <p id="summary" hidden></p><button id="copy" type="button" hidden></button>
     </section>
 
@@ -638,7 +638,7 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
-const VERSION='0.9.19',UPDATED='Dec 7, 2026';
+const VERSION='0.9.20',UPDATED='Dec 7, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
 // ----- update check: compare with version.json on the server when opened or brought back to the front -----
 {const upd=document.getElementById('upd');let last=0;
