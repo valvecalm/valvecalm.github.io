@@ -22,4 +22,4 @@ Android: menu > Install app). It then opens full screen with its own icon and wo
 
 ValveCalm is in beta (0.x). The version shows at the bottom of the About tab and comes from
 `VERSION` in `index.html`. Each published change bumps it (0.9.1, 0.9.2, …), sets `CACHE` in
-`sw.js` to match, and gets a git tag. 1.0 will mark the end of the beta.
+`sw.js` to match, and names the version in the commit message. 1.0 will mark the end of the beta.
