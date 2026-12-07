@@ -6,7 +6,7 @@ ValveCalm matches the tick and thump of your own valve, then hides it with a sof
 tick rain, distant thunder and pink noise. Works with regular headphones, a pillow speaker or
 bone conduction headphones. Free, no ads, no sign-up.
 
-**Use it:** https://valvecalm.github.io
+**Use it:** https://valvecalm.org
 
 On a phone, open the link and add it to your home screen (iPhone: Share > Add to Home Screen;
 Android: menu > Install app). It then opens full screen with its own icon and works offline.

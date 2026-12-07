@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://valvecalm.github.io/sitemap.xml
+Sitemap: https://valvecalm.org/sitemap.xml
