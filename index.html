@@ -55,7 +55,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 @media(max-width:385px){#p-mask .tg{font-size:14px;gap:4px;padding:10px 6px}}
 @media(max-width:370px){#p-mask .tg{font-size:13.5px;padding:10px 5px}}
 #p-mask .tg .t{overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left}
-.simnote{margin:2px 0 0;font-size:14px;color:var(--ink)}
 .linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--red);text-decoration:underline;cursor:pointer}
 .tg{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:10px 14px}
 .tg .pl{width:16px;height:16px}
@@ -183,7 +182,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
           <button class="tg" id="tmBtn" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="11.2" r="6.3"/><path d="M10 11.2V7.8M8 2.6h4M15.1 5.6l1.3-1.3"/></g></svg><span class="t">Sleep Timer</span></button>
         </div>
         <small id="tmMsg" class="tmmsg"></small>
-        <p id="simNote" class="simnote" hidden><span>Simulated heartbeat is playing.</span> <button type="button" class="linkbtn" id="simStop">Stop</button></p>
       </div>
       <div class="groups" id="gMask"></div>
     </section>
@@ -240,9 +238,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
       <h2>How to Use</h2>
       <ol>
         <li><b>Tune your click.</b> On the Tune tab, press Tap Beat or Play Beat. Open The Tick and set Pitch first, then Linger, Grit and Glassiness. Then open The Thump. Set each Level to match how loud you hear that part of your click. Aim for "that's my valve," not perfection. If you can't hear high pitches well, keep the tick where you can actually hear it.</li>
-        <li><b>Build your mix.</b> On the Sleep tab, turn on Tick Rain first, since it does most of the work, then Pink Noise and Thump Thunder if they help. To test the mix, start Play Beat on the Tune tab first; it keeps playing while you switch to Sleep.</li>
-        <li><b>Test against your real click.</b> Stop the simulated heartbeat and listen in a quiet room. Fine-tune in Adjust Mix, then lower the phone volume until the click just starts to show, and nudge it back up.</li>
-        <li><b>Set a sleep timer.</b> 30 to 60 minutes is usually enough to fall asleep.</li>
+        <li><b>Build your mix.</b> On the Sleep tab, turn on Tick Rain first, since it does most of the work, then Pink Noise and Thump Thunder if they help. To test the mix, go to the Tune tab and press Play Beat; your layers keep playing there.</li>
+        <li><b>Test against your real click.</b> Back on the Sleep tab, listen in a quiet room. Fine-tune in Adjust Mix, then lower the phone volume until the click just starts to show, and nudge it back up.</li>
         <li><b>Save it.</b> On the Profile tab, press Save under My Baseline. Use Copy to keep a backup or move it to another phone, and Use Default to start over.</li>
       </ol>
       <h3 id="hsH">Add to Your Home Screen</h3>
@@ -457,12 +454,11 @@ playBtn.addEventListener('click',()=>{
 });
 const tapBtn=document.getElementById('tap'),noiseBtn=document.getElementById('noiseBtn');
 noiseBtn.addEventListener('click',()=>setNoise(!noiseOn));
-const texBtn=document.getElementById('texBtn'),thdBtn=document.getElementById('thdBtn'),simNote=document.getElementById('simNote');
-function syncSim(){simNote.hidden=!playing;keepAlive();}
-document.getElementById('simStop').addEventListener('click',()=>{if(playing)playBtn.click()});
+const texBtn=document.getElementById('texBtn'),thdBtn=document.getElementById('thdBtn');
+function syncSim(){keepAlive();}
 // tabs
 const tabs=[...document.querySelectorAll('[role=tab]')];
-function showTab(name,focus){
+function showTab(name,focus){if(name!=='tune'&&typeof playing!=='undefined'&&playing)playBtn.click();
   tabs.forEach(t=>{const on=t.dataset.tab===name;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on;if(on&&focus)t.focus()});
   if(name==='tune'){try{draw()}catch(e){}}
   if(location.hash!=='#'+name)history.replaceState(null,'','#'+name)}
@@ -636,7 +632,7 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
-const VERSION='0.9.10',UPDATED='Dec 7, 2026';
+const VERSION='0.9.11',UPDATED='Dec 7, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
 // ----- update check: compare with version.json on the server when opened or brought back to the front -----
 {const upd=document.getElementById('upd');let last=0;
