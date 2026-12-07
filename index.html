@@ -140,12 +140,15 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
 .hsdone{font-weight:600}
 .hsmore{margin:6px 0 0;font-size:14px}
 .ver{margin-top:22px;font-size:13px;color:var(--mute)}
+.upd{margin:10px 0 4px;padding:10px 14px;border-radius:12px;background:var(--panel);font-size:15px}
 </style>
 </head>
 <body>
 <main class="band">
   <h1 class="brand"><svg class="logo" viewBox="0 -12 40 48" aria-hidden="true"><path d="M9 -7.86C11.10 -4.50 11.41 -2.71 9 -1.77C6.58 -2.71 6.90 -4.50 9 -7.86Z M17 -10.88C18.80 -8.00 19.07 -6.47 17 -5.66C14.93 -6.47 15.20 -8.00 17 -10.88Z M25 -6.56C27.10 -3.20 27.41 -1.42 25 -0.47C22.59 -1.42 22.90 -3.20 25 -6.56Z M32.5 -10.08C34.30 -7.20 34.57 -5.67 32.5 -4.86C30.43 -5.67 30.70 -7.20 32.5 -10.08Z" fill="var(--rain)"/><path d="M20 35C8.5 27 3 20 3 13.2 3 8.2 6.9 4.5 11.6 4.5c3.4 0 6.3 1.9 8.4 4.8 2.1-2.9 5-4.8 8.4-4.8 4.7 0 8.6 3.7 8.6 8.7C37 20 31.5 27 20 35Z" fill="var(--red)"/><g fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round"><path d="M20 11.5v17.5" /><path d="M17.4 13.4l5.2 2.6M17.4 18.4l5.2 2.6M17.6 23.4l4.8 2.4" /></g></svg><span>ValveCalm</span></h1>
   <p class="sub">Sleep sounds for mechanical heart valves</p>
+
+  <div id="upd" class="upd" role="status" hidden>A new version of ValveCalm is ready. <button type="button" class="linkbtn" id="updBtn">Update now</button></div>
 
   <div class="tabs" role="tablist" aria-label="Sections">
     <button type="button" role="tab" id="tab-mask" data-tab="sleep" aria-controls="p-mask" aria-selected="true">Sleep</button>
@@ -630,8 +633,17 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
-const VERSION='0.9.6',UPDATED='Dec 7, 2026';
+const VERSION='0.9.7',UPDATED='Dec 7, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
+// ----- update check: compare with version.json on the server when opened or brought back to the front -----
+{const upd=document.getElementById('upd');let last=0;
+ const check=async()=>{if(Date.now()-last<60000)return;last=Date.now();
+   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).version;if(v&&v!==VERSION)upd.hidden=false}catch(e){}};
+ check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+ document.getElementById('updBtn').addEventListener('click',async()=>{
+   try{const rs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[];for(const r of rs)await r.update()}catch(e){}
+   try{if(window.caches)for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+   location.reload()})}
 // ----- Home Screen setup: show the steps for this phone, or a done line if installed -----
 {const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
   os=ios?(/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)?'ios-other':'ios-safari'):/Android/.test(ua)?'android':'',
