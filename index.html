@@ -239,7 +239,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
       <p>ValveCalm works with regular headphones or a pillow speaker. I chose bone conduction headphones. They send sound through the cheekbones, the same path the click takes, and leave your ears open, so nothing traps or amplifies the body sound. For me they're what makes this work, and they're comfortable to fall asleep in.</p>
       <h2>How to Use</h2>
       <ol>
-        <li><b>Put on your headphones.</b> Regular headphones or a pillow speaker work; I use bone conduction. Start with your phone's volume low; its volume buttons control everything.</li>
         <li><b>Tune your click.</b> On the Tune tab, press Tap Beat or Play Beat. Open The Tick and set Pitch first, then Linger, Grit and Glassiness. Then open The Thump. Set each Level to match how loud you hear that part of your click. Aim for "that's my valve," not perfection. If you can't hear high pitches well, keep the tick where you can actually hear it.</li>
         <li><b>Build your mix.</b> On the Sleep tab, turn on Tick Rain first, since it does most of the work, then Pink Noise and Thump Thunder if they help. To test the mix, start Play Beat on the Tune tab first; it keeps playing while you switch to Sleep.</li>
         <li><b>Test against your real click.</b> Stop the simulated heartbeat and listen in a quiet room. Fine-tune in Adjust Mix, then lower the phone volume until the click just starts to show, and nudge it back up.</li>
@@ -637,7 +636,7 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
-const VERSION='0.9.9',UPDATED='Dec 7, 2026';
+const VERSION='0.9.10',UPDATED='Dec 7, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
 // ----- update check: compare with version.json on the server when opened or brought back to the front -----
 {const upd=document.getElementById('upd');let last=0;
