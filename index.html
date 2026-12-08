@@ -308,7 +308,7 @@ const D=[
 ];
 // Fixed at the user's tuned values (controls removed to simplify the page)
 const FIX={muffle:1000,ttone:0,nq:10,xspr:40,uspr:30,adel:0,alvl:100};
-const MINE={bpm:56,pitch2:910,grit:50,ring:4,focus:60,metal:50,muffle:1000,tlvl:50,hlvl:50,tpitch:50,tlen:75,tsoft:10,ttone:0,coff:0,nlvl:10,nhi:5,nlo:5,nq:10,xlvl:50,xden:15,xspr:40,ulvl:50,uden:75,uspr:30};
+const MINE={bpm:65,pitch2:838,grit:0,ring:2,focus:90,metal:15,muffle:1000,tlvl:70,hlvl:25,tpitch:50,tlen:30,tsoft:3,ttone:0,coff:-30,nlvl:30,nhi:6,nlo:6,nq:10,xlvl:40,xden:15,xspr:40,ulvl:30,uden:50,uspr:30};
 const S={};
 D.forEach(d=>{if(d.id)S[d.id]=d.v});Object.assign(S,FIX);
 let BPM=56;
@@ -642,7 +642,7 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
-const VERSION='0.9.27',UPDATED='Dec 7, 2026';
+const VERSION='0.9.28',UPDATED='Dec 7, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
 // ----- update check: compare with version.json on the server when opened or brought back to the front -----
 {const upd=document.getElementById('upd');let last=0;
