@@ -145,6 +145,16 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
 #p-profile .tg{justify-content:flex-start}
 .nw{white-space:nowrap}
 #p-profile .tgs.thm{grid-template-columns:1fr 1fr 1fr}
+.tl{margin:4px 0 14px}
+.tl-svg{width:100%;height:auto;touch-action:none;display:block}
+.tl-ax line{stroke:var(--line);stroke-width:1.5}
+.tl-ax text{font-size:10px;fill:var(--mute);text-anchor:middle}
+.tl-thump{fill:var(--red);opacity:.22;stroke:var(--red);stroke-width:1.5}
+.tl-n1{cursor:grab;outline:none}
+.tl-n1 circle{fill:var(--red)}
+.tl-stem{stroke:var(--red);stroke-width:1.5;stroke-dasharray:3 3}
+.tl-n1:focus-visible circle{stroke:var(--ink);stroke-width:3}
+.tl-read{font-size:14px;color:var(--mute);text-align:center;margin-top:2px}
 </style>
 </head>
 <body>
@@ -285,7 +295,7 @@ const D=[
  {id:'pitch2',l:'Pitch',min:0,max:1000,v:910,f:r=>hz(exp(150,16000,r))},
  {id:'focus',l:'Clarity',min:20,max:300,v:60,f:r=>(r<45?'hazy':r<90?'balanced':r<170?'clear':'pure')+' · '+Math.round(r/10)},
  {id:'ring',l:'Linger',min:1,max:60,v:5,f:r=>r+' ms'},
- {id:'grit',l:'Grit',min:0,max:100,v:0,f:r=>r<1?'clean':r<35?'fine grit · '+r+'%':r<70?'gritty · '+r+'%':'coarse · '+r+'%'},
+ {id:'split',l:'Split',min:0,max:20,v:0,f:r=>r<1?'single click':'two leaflets · about '+r+' ms apart'},
  {id:'metal',l:'Ring',min:0,max:100,v:60,f:r=>r+'%'},
  {sec:'The Thump',tab:'match'},
  {id:'hlvl',l:'Level',min:0,max:100,v:36,f:r=>r+'%'},
@@ -307,17 +317,18 @@ const D=[
  {id:'nlo',l:'Rumble Under the Thump',min:0,max:18,v:6,f:r=>'+'+r+' dB'}
 ];
 // Fixed at the user's tuned values (controls removed to simplify the page)
-const FIX={muffle:1000,ttone:0,nq:10,xspr:40,uspr:30,adel:0,alvl:100};
-const MINE={bpm:65,pitch2:838,grit:0,ring:2,focus:90,metal:15,muffle:1000,tlvl:70,hlvl:25,tpitch:50,tlen:30,tsoft:3,ttone:0,coff:-30,nlvl:30,nhi:6,nlo:6,nq:10,xlvl:40,xden:15,xspr:40,ulvl:30,uden:50,uspr:30};
+const FIX={grit:0,muffle:1000,ttone:0,nq:10,xspr:40,uspr:30,adel:0,alvl:100};
+const MINE={bpm:65,pitch2:865,grit:0,split:5,ring:1,focus:120,metal:10,muffle:1000,tlvl:70,hlvl:15,tpitch:45,tlen:30,tsoft:3,ttone:0,coff:-30,nlvl:30,nhi:6,nlo:6,nq:10,xlvl:40,xden:15,xspr:40,ulvl:30,uden:50,uspr:30};
 const S={};
 D.forEach(d=>{if(d.id)S[d.id]=d.v});Object.assign(S,FIX);
 let BPM=56;
 const loadObj=o=>{if(o&&'thump' in o&&!('hlvl' in o))o.hlvl=Math.round(70*Math.sqrt(Math.max(0,o.thump)/100));if(o&&'pitch' in o&&!('pitch2' in o))o.pitch2=Math.round(1000*Math.log(exp(150,8000,o.pitch)/150)/Math.log(16000/150));for(const k in o)if(k in S&&Number.isFinite(o[k]))S[k]=o[k]};
 let BASE=MINE;try{const b=JSON.parse(localStorage.getItem('valveBase5')||'null');if(b)BASE=b}catch(e){}
 loadObj(BASE);try{loadObj(JSON.parse(localStorage.getItem('valveClick5')||'{}'))}catch(e){}
+S.grit=0;
 
 const grid=document.getElementById('grid');
-const INFO={"tlvl":"How loud the simulated tick is. Set it to match how loud your real click sounds, then raise Tick Rain on the Sleep tab until the tick disappears.","hlvl":"How loud the simulated thump is. Set it to match how loud your real thump feels, then raise Thump Thunder on the Sleep tab until it disappears.","pitch2": "How high the tick sounds. Match it to what you hear. If you can't hear much above 10–11 kHz, keep it below that.", "ring": "How long the tick hangs in the air after it hits. Short is a crisp tick; long rings like a tiny bell.", "grit": "Makes the tick scratchy instead of clean, like a wristwatch tick. It roughens the tone and adds a faint rattle of tiny strikes, the way gear teeth catch one after another.", "metal": "Adds a pure ringing tone, like tapping glass. Linger sets how long it rings. Most noticeable at lower pitches or with a longer Linger.", "focus": "How tightly the tick is focused on its pitch. Low sounds hazy and scratchy; higher becomes a clean, clear tik. If raising Pitch makes the tick scratchy, try more Clarity instead.", "tpitch": "How deep the thump is. Body thumps sit low, around 50–130 Hz.", "tlen": "How long each thump lasts. Short is a quick tap; long is a heavy, slow thud.", "tsoft": "How the thump starts. Low is a sharp, drum-like hit; high swells in gently, like a fist landing on a pillow.", "bpm": "Sets the speed of the simulated heartbeat only. The masking layers don't depend on your heart rate.", "coff": "When the tick lands relative to the thump. 30 ms after puts it on the thump's peak. Adjust until the two sound like one event.", "nlvl": "A steady bed of soft, even hiss, like distant wind or rain. It covers a little of everything.", "nhi": "Turns the noise up right around your tick's pitch, so it hides the tick without making everything louder. +0 dB is plain pink noise.", "nlo": "Adds low rumble around your thump's pitch.", "xlvl": "Soft random ticks near your tick's pitch, so your real tick gets lost among them. This does most of the hiding.", "xden": "How many rain ticks fall each second. More hides your tick better but sounds busier.", "ulvl": "Soft random low thuds near your thump's pitch, so your real thump blends into a distant rumble.", "uden": "How often the thunder thuds come. Low is occasional far-off rumbles; high becomes continuous rolling thunder."};
+const INFO={"tlvl":"How loud the simulated tick is. Set it to match how loud your real click sounds, then raise Tick Rain on the Sleep tab until the tick disappears.","hlvl":"How loud the simulated thump is. Set it to match how loud your real thump feels, then raise Thump Thunder on the Sleep tab until it disappears.","pitch2": "How high the tick sounds. Match it to what you hear. If you can't hear much above 10–11 kHz, keep it below that.", "ring": "How long the tick hangs in the air after it hits. Short is a crisp tick; long rings like a tiny bell.", "split": "A two-leaflet valve often closes as two tiny clicks a few milliseconds apart, one per leaflet, and the gap changes from beat to beat. Turn this up to hear that split, the quality that can make a valve sound like a wristwatch.", "metal": "Adds a pure ringing tone, like tapping glass. Linger sets how long it rings. Most noticeable at lower pitches or with a longer Linger.", "focus": "How tightly the tick is focused on its pitch. Low sounds hazy and scratchy; higher becomes a clean, clear tik. If raising Pitch makes the tick scratchy, try more Clarity instead.", "tpitch": "How deep the thump is. Body thumps sit low, around 50–130 Hz.", "tlen": "How long each thump lasts. Short is a quick tap; long is a heavy, slow thud.", "tsoft": "How the thump starts. Low is a sharp, drum-like hit; high swells in gently, like a fist landing on a pillow.", "bpm": "Sets the speed of the simulated heartbeat only. The masking layers don't depend on your heart rate.", "coff": "When the tick lands relative to the thump. 30 ms after puts it on the thump's peak. Adjust until the two sound like one event.", "nlvl": "A steady bed of soft, even hiss, like distant wind or rain. It covers a little of everything.", "nhi": "Turns the noise up right around your tick's pitch, so it hides the tick without making everything louder. +0 dB is plain pink noise.", "nlo": "Adds low rumble around your thump's pitch.", "xlvl": "Soft random ticks near your tick's pitch, so your real tick gets lost among them. This does most of the hiding.", "xden": "How many rain ticks fall each second. More hides your tick better but sounds busier.", "ulvl": "Soft random low thuds near your thump's pitch, so your real thump blends into a distant rumble.", "uden": "How often the thunder thuds come. Low is occasional far-off rumbles; high becomes continuous rolling thunder."};
 const ctlHtml=d=>`<div class="ctl"><div class="lab"><label for="c-${d.id}">${d.l}</label>${INFO[d.id]?`<button type="button" class="info" aria-label="About ${d.l}" aria-expanded="false" aria-controls="tip-${d.id}">i</button>`:''}<output id="o-${d.id}"></output></div>${INFO[d.id]?`<div class="tip" id="tip-${d.id}" role="note" hidden>${INFO[d.id]}</div>`:''}<input type="range" id="c-${d.id}" min="${d.min}" max="${d.max}" step="1" value="${S[d.id]}"></div>`;
 const groups=[];D.forEach(d=>{if(d.solo)return;if(d.sec)groups.push({t:d.sec,n:d.note||'',tab:d.tab,c:[]});else groups[groups.length-1].c.push(d)});
 
@@ -327,7 +338,7 @@ const grpHtml=(g,i)=>`<section class="grp" data-g="${i}"><button type="button" c
 document.getElementById('gMatch').innerHTML=groups.map((g,i)=>g.tab==='match'?grpHtml(g,i):'').join('');
 document.getElementById('gMask').innerHTML=`<section class="grp"><button type="button" class="grp-h" aria-expanded="false" aria-controls="gb-mix"><span class="gh">${ICON.mix}Adjust Mix</span></button><div class="mix" id="gb-mix" hidden>${groups.filter(g=>g.tab==='mask').map(g=>`<div class="mixsub"><h3 class="subh">${ICON[g.t]||''}${g.t}</h3><div class="grid">${g.c.map(ctlHtml).join('')}</div></div>`).join('')}</div></section>`;
 
-const P=()=>({pitch:exp(150,16000,S.pitch2),ring:S.ring/1000,q:S.focus/10,metal:S.metal/100,grit:S.grit/100,tick:Math.pow(S.tlvl/70,2),thump:Math.pow(S.hlvl/70,2)*0.5,dubp:1,tsoft:S.tsoft/1000,coff:S.coff/1000,ttone:S.ttone/100,tpitch:S.tpitch,tlen:S.tlen/1000,muffle:exp(300,16000,S.muffle),bpm:S.bpm,gap:0,vary:0.02,vol:0.4225,nlvl:Math.pow(S.nlvl/100,2)*0.8,nhi:S.nhi,nlo:S.nlo,nq:S.nq/10,xlvl:Math.pow(S.xlvl/100,2),xden:S.xden,xspr:S.xspr/100,ulvl:Math.pow(S.ulvl/100,2),uden:S.uden/60,uspr:S.uspr/200,adel:S.adel/10000,alvl:S.alvl/100});
+const P=()=>({pitch:exp(150,16000,S.pitch2),ring:S.ring/1000,q:S.focus/10,metal:S.metal/100,grit:S.grit/100,tick:Math.pow(S.tlvl/70,2),thump:Math.pow(S.hlvl/70,2)*0.5,dubp:1,tsoft:S.tsoft/1000,coff:S.coff/1000,split:(S.split||0)/1000,ttone:S.ttone/100,tpitch:S.tpitch,tlen:S.tlen/1000,muffle:exp(300,16000,S.muffle),bpm:S.bpm,gap:0,vary:0.02,vol:0.4225,nlvl:Math.pow(S.nlvl/100,2)*0.8,nhi:S.nhi,nlo:S.nlo,nq:S.nq/10,xlvl:Math.pow(S.xlvl/100,2),xden:S.xden,xspr:S.xspr/100,ulvl:Math.pow(S.ulvl/100,2),uden:S.uden/60,uspr:S.uspr/200,adel:S.adel/10000,alvl:S.alvl/100});
 
 let R=Math.random;
 const seeded=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -370,7 +381,10 @@ function heart(ctx,dest,t,lvl,p,dub,nb){
 // Click lands on the thump's peak (end of its swell) plus the user's offset; whichever starts first starts at t.
 function offs(p){const c=(p.thump>0?p.tsoft+0.012:0)+p.coff;return c>=0?[c,0]:[0,-c]}
 function beat(ctx,dest,t,p,nb){const[ck,hb]=offs(p);
-  click(ctx,dest,t+ck,p.tick,p,nb);if(p.thump>0)heart(ctx,dest,t+hb,p.thump,p,false,nb);}
+  click(ctx,dest,t+ck,p.tick,p,nb);if(p.thump>0)heart(ctx,dest,t+hb,p.thump,p,false,nb);
+  if(p.split>0){// the second leaflet closing a moment later; the gap and balance vary beat to beat
+    const gap=Math.random()<0.1?p.split*0.1*Math.random():p.split*(0.4+1.2*Math.random()),q=Object.assign({},p,{pitch:p.pitch*Math.pow(2,(Math.random()*2-1)*0.06)});
+    click(ctx,dest,t+ck+gap,p.tick*(0.55+0.35*Math.random()),q,nb)}}
 
 let ctx=null,an,lp,out,fade,mbus,busI,nb,pk1,pk2,ng,nsrc=null,noiseOn=false,texOn=false,covOn=false,simOff=false,nextTex=0,texTimer=null,thdOn=false,nextThd=0,thdTimer=null,anti=false,demo=false,playing=false,next=0,timer=null;
 function ensure(){
@@ -452,6 +466,41 @@ let wl=null;function wake(){try{if(!wl&&navigator.wakeLock)navigator.wakeLock.re
 const dot=document.createElement('div');
 function flash(t){beats.push(performance.now()+Math.max(0,(t-ctx.currentTime))*1000);liveStart()}
 function sched(){const p=P();if(next<ctx.currentTime-0.5)next=ctx.currentTime+0.08;while(next<ctx.currentTime+ahead(0.15)){emit((d,t)=>beat(ctx,d,t,p,nb),next);flash(next);next+=60/p.bpm*(1+(Math.random()*2-1)*p.vary)}}
+// ----- Timing timeline: drag the click to where it lands relative to the thump -----
+{const ctlOf=id=>document.getElementById('c-'+id).closest('.ctl');
+ const host=ctlOf('bpm');
+ ctlOf('coff').hidden=true;
+ const wrap=document.createElement('div');wrap.className='tl';
+ wrap.innerHTML=`<svg viewBox="0 0 360 112" class="tl-svg" role="group" aria-label="One heartbeat: drag the click to where you hear it, relative to the thump">
+   <g class="tl-ax"></g><path class="tl-thump"/><g class="tl-n1" tabindex="0" role="slider" aria-label="Click timing"><line class="tl-stem"/><circle r="12"/></g></svg>
+   <div class="tl-read"></div>`;
+ host.parentNode.insertBefore(wrap,host);
+ const svg=wrap.querySelector('svg'),MIN=-120,MAX=180,X0=18,X1=342,Y=44,base=82;
+ const xOf=ms=>X0+(ms-MIN)/(MAX-MIN)*(X1-X0),msOf=x=>MIN+(x-X0)/(X1-X0)*(MAX-MIN);
+ const ax=svg.querySelector('.tl-ax');let a=`<line x1="${X0}" x2="${X1}" y1="${base}" y2="${base}"/>`;
+ for(let m=-100;m<=150;m+=50)a+=`<line x1="${xOf(m)}" x2="${xOf(m)}" y1="${base}" y2="${base+5}"/><text x="${xOf(m)}" y="${base+18}">${m}</text>`;
+ a+=`<text x="${X1}" y="${base+18}" text-anchor="end" class="u">ms</text>`;ax.innerHTML=a;
+ const n1=svg.querySelector('.tl-n1');
+ const c1ms=()=>S.coff+30,setC1=m=>{S.coff=Math.max(-150,Math.min(150,Math.round(m/5)*5-30));document.getElementById('c-coff').value=S.coff;update('coff')};
+ function place(g,ms,r){const x=xOf(ms);g.setAttribute('transform',`translate(${x},${Y})`);const st=g.querySelector('.tl-stem');st.setAttribute('x1',0);st.setAttribute('x2',0);st.setAttribute('y1',r);st.setAttribute('y2',base-Y);const tx=g.querySelector('text');if(tx)tx.setAttribute('y',4.5);g.setAttribute('aria-valuenow',Math.round(ms))}
+ const fmt=m=>m===0?'with the thump':m>0?m+' ms after the thump':(-m)+' ms before the thump';
+ function draw2(){
+   const L=S.tlen||60,x0=xOf(0),x1=xOf(Math.min(MAX,L));svg.querySelector('.tl-thump').setAttribute('d',`M${x0} ${base} C ${x0+(x1-x0)*0.25} ${base-30}, ${x0+(x1-x0)*0.45} ${base-30}, ${x1} ${base} Z`);
+   place(n1,c1ms(),12);
+   wrap.querySelector('.tl-read').innerHTML=`<b>Click</b> ${fmt(c1ms())}`}
+ let drag=null;
+ const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+ [[n1,setC1]].forEach(([g,set])=>{
+   g.addEventListener('pointerdown',e=>{drag=set;g.setPointerCapture(e.pointerId);e.preventDefault()});
+   g.addEventListener('pointermove',e=>{if(drag===set){set(msOf(pt(e).x));draw2()}});
+   g.addEventListener('pointerup',()=>{drag=null});g.addEventListener('pointercancel',()=>{drag=null});
+   g.addEventListener('keydown',e=>{const cur=c1ms(),st=e.shiftKey?25:5;
+     if(e.key==='ArrowLeft'||e.key==='ArrowDown'){set(cur-st);draw2();e.preventDefault()}
+     if(e.key==='ArrowRight'||e.key==='ArrowUp'){set(cur+st);draw2();e.preventDefault()}})});
+ window.tlRedraw=draw2;draw2();
+ // keep the picture in step when settings change elsewhere (Restore, Paste, thump length)
+ const _u=update;update=function(id){_u(id);try{draw2()}catch(e){}};
+}
 const playBtn=document.getElementById('play');
 playBtn.addEventListener('click',()=>{
   if(!ensure())return;
@@ -557,7 +606,7 @@ const sum=document.getElementById('summary');
 function update(id){
   D.forEach(d=>{if(d.id)document.getElementById('o-'+d.id).textContent=d.f(S[d.id])});
   const p=P();
-  sum.textContent=`My click: pitch ${Math.round(p.pitch)} Hz, linger ${S.ring} ms, grit ${S.grit}%, clarity ${Math.round(S.focus/10)}, ring ${S.metal}%, tick level ${S.tlvl}%, thump level ${S.hlvl}% at ${S.tpitch} Hz for ${S.tlen} ms, cushioning ${S.tsoft} ms, heart rate ${S.bpm} bpm, click ${D.find(d=>d.id==='coff').f(S.coff)}, pink noise ${S.nlvl}% with +${S.nhi} dB at the tick and +${S.nlo} dB at the thump, tick rain ${S.xlvl}% at ${S.xden} per second, thump thunder ${S.ulvl}% at ${S.uden} per minute.`;
+  sum.textContent=`My click: pitch ${Math.round(p.pitch)} Hz, linger ${S.ring} ms, split ${S.split||0} ms, clarity ${Math.round(S.focus/10)}, ring ${S.metal}%, tick level ${S.tlvl}%, thump level ${S.hlvl}% at ${S.tpitch} Hz for ${S.tlen} ms, cushioning ${S.tsoft} ms, heart rate ${S.bpm} bpm, click ${D.find(d=>d.id==='coff').f(S.coff)}, pink noise ${S.nlvl}% with +${S.nhi} dB at the tick and +${S.nlo} dB at the thump, tick rain ${S.xlvl}% at ${S.xden} per second, thump thunder ${S.ulvl}% at ${S.uden} per minute.`;
   apply();
   try{localStorage.setItem('valveClick5',JSON.stringify(S))}catch(e){}
   if(id==='bpm'||id==='init'||id==='base'||id==='import')try{draw()}catch(e){}
@@ -575,7 +624,7 @@ const lg=(v,lo,hi)=>Math.round(1000*Math.log(v/lo)/Math.log(hi/lo));
 const PROF=[ // [section, key, slider id, toUnits, fromUnits]
  ['click','tickPitchHz','pitch2',r=>Math.round(exp(150,16000,r)),v=>lg(v,150,16000)],
  ['click','lingerMs','ring',r=>r,v=>v],
- ['click','gritPct','grit',r=>r,v=>v],
+ ['click','splitMs','split',r=>r,v=>v],
  ['click','ringPct','metal',r=>r,v=>v],
  ['click','clarity','focus',r=>Math.round(r/10),v=>v*10],
  ['click','tickLevelPct','tlvl',r=>r,v=>v],
@@ -642,7 +691,7 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
-const VERSION='0.9.28',UPDATED='Dec 7, 2026';
+const VERSION='0.9.29',UPDATED='Dec 8, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
 // ----- update check: compare with version.json on the server when opened or brought back to the front -----
 {const upd=document.getElementById('upd');let last=0;
@@ -663,6 +712,7 @@ document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATE
    try{draw()}catch(e){}};
  let cur='auto';try{cur=localStorage.getItem('vcTheme')||'auto'}catch(e){}
  set(cur,false);btns.forEach(b=>b.addEventListener('click',()=>set(b.dataset.theme,true)))}
+
 // ----- Home Screen setup: show the steps for this phone, or a done line if installed -----
 {const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
   os=ios?(/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)?'ios-other':'ios-safari'):/Android/.test(ua)?'android':'',
