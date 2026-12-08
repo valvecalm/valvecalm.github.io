@@ -283,9 +283,10 @@ const D=[
  {sec:'The Tick',tab:'match'},
  {id:'tlvl',l:'Level',min:0,max:100,v:70,f:r=>r+'%'},
  {id:'pitch2',l:'Pitch',min:0,max:1000,v:910,f:r=>hz(exp(150,16000,r))},
+ {id:'focus',l:'Clarity',min:20,max:300,v:60,f:r=>(r<45?'hazy':r<90?'balanced':r<170?'clear':'pure')+' · '+Math.round(r/10)},
  {id:'ring',l:'Linger',min:1,max:60,v:5,f:r=>r+' ms'},
  {id:'grit',l:'Grit',min:0,max:100,v:0,f:r=>r<1?'clean':r<35?'fine grit · '+r+'%':r<70?'gritty · '+r+'%':'coarse · '+r+'%'},
- {id:'metal',l:'Glassiness',min:0,max:100,v:60,f:r=>r+'%'},
+ {id:'metal',l:'Ring',min:0,max:100,v:60,f:r=>r+'%'},
  {sec:'The Thump',tab:'match'},
  {id:'hlvl',l:'Level',min:0,max:100,v:36,f:r=>r+'%'},
  {id:'tpitch',l:'Pitch',min:35,max:160,v:70,f:r=>r+' Hz'},
@@ -306,7 +307,7 @@ const D=[
  {id:'nlo',l:'Rumble Under the Thump',min:0,max:18,v:6,f:r=>'+'+r+' dB'}
 ];
 // Fixed at the user's tuned values (controls removed to simplify the page)
-const FIX={focus:60,muffle:1000,ttone:0,nq:10,xspr:40,uspr:30,adel:0,alvl:100};
+const FIX={muffle:1000,ttone:0,nq:10,xspr:40,uspr:30,adel:0,alvl:100};
 const MINE={bpm:56,pitch2:910,grit:50,ring:4,focus:60,metal:50,muffle:1000,tlvl:50,hlvl:50,tpitch:50,tlen:75,tsoft:10,ttone:0,coff:0,nlvl:10,nhi:5,nlo:5,nq:10,xlvl:50,xden:15,xspr:40,ulvl:50,uden:75,uspr:30};
 const S={};
 D.forEach(d=>{if(d.id)S[d.id]=d.v});Object.assign(S,FIX);
@@ -316,7 +317,7 @@ let BASE=MINE;try{const b=JSON.parse(localStorage.getItem('valveBase5')||'null')
 loadObj(BASE);try{loadObj(JSON.parse(localStorage.getItem('valveClick5')||'{}'))}catch(e){}
 
 const grid=document.getElementById('grid');
-const INFO={"tlvl":"How loud the simulated tick is. Set it to match how loud your real click sounds, then raise Tick Rain on the Sleep tab until the tick disappears.","hlvl":"How loud the simulated thump is. Set it to match how loud your real thump feels, then raise Thump Thunder on the Sleep tab until it disappears.","pitch2": "How high the tick sounds. Match it to what you hear. If you can't hear much above 10–11 kHz, keep it below that.", "ring": "How long the tick hangs in the air after it hits. Short is a crisp tick; long rings like a tiny bell.", "grit": "Makes the tick scratchy instead of clean, like a wristwatch tick. It roughens the tone and adds a faint rattle of tiny strikes, the way gear teeth catch one after another.", "metal": "Adds a pure ringing tone, like tapping glass. Most noticeable at lower pitches or with a longer Linger.", "tpitch": "How deep the thump is. Body thumps sit low, around 50–130 Hz.", "tlen": "How long each thump lasts. Short is a quick tap; long is a heavy, slow thud.", "tsoft": "How the thump starts. Low is a sharp, drum-like hit; high swells in gently, like a fist landing on a pillow.", "bpm": "Sets the speed of the simulated heartbeat only. The masking layers don't depend on your heart rate.", "coff": "When the tick lands relative to the thump. 30 ms after puts it on the thump's peak. Adjust until the two sound like one event.", "nlvl": "A steady bed of soft, even hiss, like distant wind or rain. It covers a little of everything.", "nhi": "Turns the noise up right around your tick's pitch, so it hides the tick without making everything louder. +0 dB is plain pink noise.", "nlo": "Adds low rumble around your thump's pitch.", "xlvl": "Soft random ticks near your tick's pitch, so your real tick gets lost among them. This does most of the hiding.", "xden": "How many rain ticks fall each second. More hides your tick better but sounds busier.", "ulvl": "Soft random low thuds near your thump's pitch, so your real thump blends into a distant rumble.", "uden": "How often the thunder thuds come. Low is occasional far-off rumbles; high becomes continuous rolling thunder."};
+const INFO={"tlvl":"How loud the simulated tick is. Set it to match how loud your real click sounds, then raise Tick Rain on the Sleep tab until the tick disappears.","hlvl":"How loud the simulated thump is. Set it to match how loud your real thump feels, then raise Thump Thunder on the Sleep tab until it disappears.","pitch2": "How high the tick sounds. Match it to what you hear. If you can't hear much above 10–11 kHz, keep it below that.", "ring": "How long the tick hangs in the air after it hits. Short is a crisp tick; long rings like a tiny bell.", "grit": "Makes the tick scratchy instead of clean, like a wristwatch tick. It roughens the tone and adds a faint rattle of tiny strikes, the way gear teeth catch one after another.", "metal": "Adds a pure ringing tone, like tapping glass. Linger sets how long it rings. Most noticeable at lower pitches or with a longer Linger.", "focus": "How tightly the tick is focused on its pitch. Low sounds hazy and scratchy; higher becomes a clean, clear tik. If raising Pitch makes the tick scratchy, try more Clarity instead.", "tpitch": "How deep the thump is. Body thumps sit low, around 50–130 Hz.", "tlen": "How long each thump lasts. Short is a quick tap; long is a heavy, slow thud.", "tsoft": "How the thump starts. Low is a sharp, drum-like hit; high swells in gently, like a fist landing on a pillow.", "bpm": "Sets the speed of the simulated heartbeat only. The masking layers don't depend on your heart rate.", "coff": "When the tick lands relative to the thump. 30 ms after puts it on the thump's peak. Adjust until the two sound like one event.", "nlvl": "A steady bed of soft, even hiss, like distant wind or rain. It covers a little of everything.", "nhi": "Turns the noise up right around your tick's pitch, so it hides the tick without making everything louder. +0 dB is plain pink noise.", "nlo": "Adds low rumble around your thump's pitch.", "xlvl": "Soft random ticks near your tick's pitch, so your real tick gets lost among them. This does most of the hiding.", "xden": "How many rain ticks fall each second. More hides your tick better but sounds busier.", "ulvl": "Soft random low thuds near your thump's pitch, so your real thump blends into a distant rumble.", "uden": "How often the thunder thuds come. Low is occasional far-off rumbles; high becomes continuous rolling thunder."};
 const ctlHtml=d=>`<div class="ctl"><div class="lab"><label for="c-${d.id}">${d.l}</label>${INFO[d.id]?`<button type="button" class="info" aria-label="About ${d.l}" aria-expanded="false" aria-controls="tip-${d.id}">i</button>`:''}<output id="o-${d.id}"></output></div>${INFO[d.id]?`<div class="tip" id="tip-${d.id}" role="note" hidden>${INFO[d.id]}</div>`:''}<input type="range" id="c-${d.id}" min="${d.min}" max="${d.max}" step="1" value="${S[d.id]}"></div>`;
 const groups=[];D.forEach(d=>{if(d.solo)return;if(d.sec)groups.push({t:d.sec,n:d.note||'',tab:d.tab,c:[]});else groups[groups.length-1].c.push(d)});
 
@@ -556,7 +557,7 @@ const sum=document.getElementById('summary');
 function update(id){
   D.forEach(d=>{if(d.id)document.getElementById('o-'+d.id).textContent=d.f(S[d.id])});
   const p=P();
-  sum.textContent=`My click: pitch ${Math.round(p.pitch)} Hz, linger ${S.ring} ms, grit ${S.grit}%, glassiness ${S.metal}%, tick level ${S.tlvl}%, thump level ${S.hlvl}% at ${S.tpitch} Hz for ${S.tlen} ms, cushioning ${S.tsoft} ms, heart rate ${S.bpm} bpm, click ${D.find(d=>d.id==='coff').f(S.coff)}, pink noise ${S.nlvl}% with +${S.nhi} dB at the tick and +${S.nlo} dB at the thump, tick rain ${S.xlvl}% at ${S.xden} per second, thump thunder ${S.ulvl}% at ${S.uden} per minute.`;
+  sum.textContent=`My click: pitch ${Math.round(p.pitch)} Hz, linger ${S.ring} ms, grit ${S.grit}%, clarity ${Math.round(S.focus/10)}, ring ${S.metal}%, tick level ${S.tlvl}%, thump level ${S.hlvl}% at ${S.tpitch} Hz for ${S.tlen} ms, cushioning ${S.tsoft} ms, heart rate ${S.bpm} bpm, click ${D.find(d=>d.id==='coff').f(S.coff)}, pink noise ${S.nlvl}% with +${S.nhi} dB at the tick and +${S.nlo} dB at the thump, tick rain ${S.xlvl}% at ${S.xden} per second, thump thunder ${S.ulvl}% at ${S.uden} per minute.`;
   apply();
   try{localStorage.setItem('valveClick5',JSON.stringify(S))}catch(e){}
   if(id==='bpm'||id==='init'||id==='base'||id==='import')try{draw()}catch(e){}
@@ -573,9 +574,10 @@ document.getElementById('saveBase').addEventListener('click',()=>{const b={};for
 const lg=(v,lo,hi)=>Math.round(1000*Math.log(v/lo)/Math.log(hi/lo));
 const PROF=[ // [section, key, slider id, toUnits, fromUnits]
  ['click','tickPitchHz','pitch2',r=>Math.round(exp(150,16000,r)),v=>lg(v,150,16000)],
- ['click','ringMs','ring',r=>r,v=>v],
+ ['click','lingerMs','ring',r=>r,v=>v],
  ['click','gritPct','grit',r=>r,v=>v],
- ['click','metallicPct','metal',r=>r,v=>v],
+ ['click','ringPct','metal',r=>r,v=>v],
+ ['click','clarity','focus',r=>Math.round(r/10),v=>v*10],
  ['click','tickLevelPct','tlvl',r=>r,v=>v],
  ['click','thumpLevelPct','hlvl',r=>r,v=>v],
  ['click','thumpHz','tpitch',r=>r,v=>v],
@@ -598,6 +600,8 @@ function applyProfile(txt){
   let o;try{o=JSON.parse(txt)}catch(e){pmsg('That text isn\'t complete ValveCalm settings. Copy them again and paste the whole thing.');return}
   if(!o||o.format!=='valve-click-profile'){pmsg('That doesn\'t look like ValveCalm settings, so nothing was changed.');return}
   if(+o.version>1)pmsg('These settings are from a newer version of ValveCalm; loading what this version understands.');
+  if(o.click&&o.click.ringMs!=null&&o.click.lingerMs==null)o.click.lingerMs=o.click.ringMs;
+  if(o.click&&o.click.metallicPct!=null&&o.click.ringPct==null)o.click.ringPct=o.click.metallicPct;
   let n=0;PROF.forEach(([sec,k,id,,from])=>{const v=o[sec]&&o[sec][k];if(typeof v!=='number'||!isFinite(v))return;
     const d=D.find(x=>x.id===id),r=Math.min(d.max,Math.max(d.min,Math.round(from(v))));S[id]=r;const el=document.getElementById('c-'+id);if(el)el.value=r;n++});
   if(!n){pmsg('No ValveCalm settings were found in what you pasted.');return}
@@ -638,7 +642,7 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
-const VERSION='0.9.26',UPDATED='Dec 7, 2026';
+const VERSION='0.9.27',UPDATED='Dec 7, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
 // ----- update check: compare with version.json on the server when opened or brought back to the front -----
 {const upd=document.getElementById('upd');let last=0;
