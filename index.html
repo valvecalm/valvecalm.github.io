@@ -99,6 +99,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .grp-h{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:8px 2px;border:0;border-radius:0;background:transparent;color:var(--ink);font-size:19px;font-weight:700;text-align:left}
 .gh{display:inline-flex;align-items:center;gap:10px}
 .gh svg,.subh svg{width:20px;height:20px;flex:none}
+.sel{font:inherit;font-size:16px;min-height:44px;width:100%;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ctl.full{grid-column:1/-1}
 .subh{display:flex;align-items:center;gap:8px;font-size:16px;margin:12px 0 0}
 .mix{padding-bottom:6px}
 #p-profile .subh{margin:22px 0 2px;font-size:18px}
@@ -200,24 +202,24 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
     </section>
 
     <section class="panel" id="p-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
-      <p class="lede">Start from the default sound, or keep your own baseline and move it between phones.</p>
-      <h3 class="subh"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.2 10 3.5l7 5.7"/><path d="M5 8v8.5h10V8"/></g></svg>Default</h3>
-      <p class="hint">ValveCalm's built-in starting sound and mix.</p>
+      <p class="lede">Your changes are kept automatically. Use these to return to a known sound, or to move settings between phones.</p>
+      <h3 class="subh"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z"/></g></svg>Baseline &amp; Default</h3>
+      <p class="hint">Set Baseline marks your current sound and mix as a safe spot to come back to after experimenting. Restore Default returns to ValveCalm's built-in sound and mix.</p>
       <div class="tgs">
-        <button class="tg" id="useDefault" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.2 10 3.5l7 5.7"/><path d="M5 8v8.5h10V8"/></g></svg><span class="t">Use Default</span></button>
+        <button class="tg" id="saveBase" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z"/></g></svg><span class="t">Set Baseline</span></button>
+        <button class="tg" id="loadBase" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 10a5.8 5.8 0 1 0 1.9-4.3"/><path d="M5.6 2.6v3.6h3.6"/></g></svg><span class="t">Restore Baseline</span></button>
+        <button class="tg" id="useDefault" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.2 10 3.5l7 5.7"/><path d="M5 8v8.5h10V8"/></g></svg><span class="t">Restore Default</span></button>
       </div>
-      <h3 class="subh"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z"/></g></svg>My Baseline</h3>
-      <p class="hint">Saved in this browser. Save keeps your current sound and mix, and Restore brings it back. Copy and Paste move it to another phone or share it as text.</p>
+      <small class="saved" id="baseMsg" role="status"></small>
+      <h3 class="subh"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="9.5" rx="1.8"/><path d="M13 7V5.3a1.8 1.8 0 0 0-1.8-1.8H5.3A1.8 1.8 0 0 0 3.5 5.3v5.9A1.8 1.8 0 0 0 5.3 13H7"/></g></svg>Copy &amp; Paste Settings</h3>
+      <p class="hint">Copy your settings to text you can paste into a message, a note or another phone. Paste settings someone sent you to load them here.</p>
       <div class="tgs">
-        <button class="tg" id="saveBase" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h9v15l-4.5-3.6-4.5 3.6z"/></g></svg><span class="t">Save</span></button>
-        <button class="tg" id="loadBase" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 10a5.8 5.8 0 1 0 1.9-4.3"/><path d="M5.6 2.6v3.6h3.6"/></g></svg><span class="t">Restore</span></button>
-        <button class="tg" id="cpProf" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="9.5" rx="1.8"/><path d="M13 7V5.3a1.8 1.8 0 0 0-1.8-1.8H5.3A1.8 1.8 0 0 0 3.5 5.3v5.9A1.8 1.8 0 0 0 5.3 13H7"/></g></svg><span class="t">Copy</span></button>
-        <button class="tg" id="pasteProf" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4" width="11" height="13.5" rx="1.8"/><path d="M7.5 4V2.8h5V4M7.5 9h5M7.5 12.5h3.5"/></g></svg><span class="t">Paste</span></button>
+        <button class="tg" id="cpProf" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="9.5" rx="1.8"/><path d="M13 7V5.3a1.8 1.8 0 0 0-1.8-1.8H5.3A1.8 1.8 0 0 0 3.5 5.3v5.9A1.8 1.8 0 0 0 5.3 13H7"/></g></svg><span class="t">Copy Settings</span></button>
+        <button class="tg" id="pasteProf" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4" width="11" height="13.5" rx="1.8"/><path d="M7.5 4V2.8h5V4M7.5 9h5M7.5 12.5h3.5"/></g></svg><span class="t">Paste Settings</span></button>
         <button class="tg" id="dlProf" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9.2M6.2 8.6l3.8 3.8 3.8-3.8M4 16.5h12"/></g></svg><span class="t">Download</span></button>
         <label class="tg filebtn" hidden for="imFile" tabindex="0" id="imLbl"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.6V3.4M6.2 7.2l3.8-3.8 3.8 3.8M4 16.5h12"/></g></svg><span class="t">Import</span></label>
         <input id="imFile" type="file" accept=".json,application/json" hidden>
       </div>
-      <small class="saved" id="baseMsg" role="status"></small>
       <div id="pasteBox" hidden>
         <label for="pasteTxt" class="hint">Paste your copied settings here:</label>
         <textarea id="pasteTxt" rows="6" spellcheck="false"></textarea>
@@ -297,6 +299,7 @@ const D=[
  {id:'ring',l:'Linger',min:1,max:60,v:5,f:r=>r+' ms'},
  {id:'split',l:'Split',min:0,max:20,v:0,f:r=>r<1?'single click':'two leaflets · about '+r+' ms apart'},
  {id:'metal',l:'Ring',min:0,max:100,v:60,f:r=>r+'%'},
+ {id:'cshim',l:'Shimmer',min:0,max:60,v:0,f:r=>r<1?'one tone':(r/10).toFixed(1)+'% apart'},
  {sec:'The Thump',tab:'match'},
  {id:'hlvl',l:'Level',min:0,max:100,v:36,f:r=>r+'%'},
  {id:'tpitch',l:'Pitch',min:35,max:160,v:70,f:r=>r+' Hz'},
@@ -318,7 +321,7 @@ const D=[
 ];
 // Fixed at the user's tuned values (controls removed to simplify the page)
 const FIX={grit:0,muffle:1000,ttone:0,nq:10,xspr:40,uspr:30,adel:0,alvl:100};
-const MINE={bpm:65,pitch2:865,grit:0,split:5,ring:1,focus:120,metal:10,muffle:1000,tlvl:70,hlvl:15,tpitch:45,tlen:30,tsoft:3,ttone:0,coff:-30,nlvl:30,nhi:6,nlo:6,nq:10,xlvl:40,xden:15,xspr:40,ulvl:30,uden:50,uspr:30};
+const MINE={bpm:65,pitch2:865,grit:0,split:5,ring:1,focus:120,metal:10,muffle:1000,tlvl:70,hlvl:15,tpitch:45,tlen:30,tsoft:3,ttone:0,coff:-30,cshim:0,nlvl:30,nhi:6,nlo:6,nq:10,xlvl:40,xden:15,xspr:40,ulvl:30,uden:50,uspr:30};
 const S={};
 D.forEach(d=>{if(d.id)S[d.id]=d.v});Object.assign(S,FIX);
 let BPM=56;
@@ -328,7 +331,7 @@ loadObj(BASE);try{loadObj(JSON.parse(localStorage.getItem('valveClick5')||'{}'))
 S.grit=0;
 
 const grid=document.getElementById('grid');
-const INFO={"tlvl":"How loud the simulated tick is. Set it to match how loud your real click sounds, then raise Tick Rain on the Sleep tab until the tick disappears.","hlvl":"How loud the simulated thump is. Set it to match how loud your real thump feels, then raise Thump Thunder on the Sleep tab until it disappears.","pitch2": "How high the tick sounds. Match it to what you hear. If you can't hear much above 10–11 kHz, keep it below that.", "ring": "How long the tick hangs in the air after it hits. Short is a crisp tick; long rings like a tiny bell.", "split": "A two-leaflet valve often closes as two tiny clicks a few milliseconds apart, one per leaflet, and the gap changes from beat to beat. Turn this up to hear that split, the quality that can make a valve sound like a wristwatch.", "metal": "Adds a pure ringing tone, like tapping glass. Linger sets how long it rings. Most noticeable at lower pitches or with a longer Linger.", "focus": "How tightly the tick is focused on its pitch. Low sounds hazy and scratchy; higher becomes a clean, clear tik. If raising Pitch makes the tick scratchy, try more Clarity instead.", "tpitch": "How deep the thump is. Body thumps sit low, around 50–130 Hz.", "tlen": "How long each thump lasts. Short is a quick tap; long is a heavy, slow thud.", "tsoft": "How the thump starts. Low is a sharp, drum-like hit; high swells in gently, like a fist landing on a pillow.", "bpm": "Sets the speed of the simulated heartbeat only. The masking layers don't depend on your heart rate.", "coff": "When the tick lands relative to the thump. 30 ms after puts it on the thump's peak. Adjust until the two sound like one event.", "nlvl": "A steady bed of soft, even hiss, like distant wind or rain. It covers a little of everything.", "nhi": "Turns the noise up right around your tick's pitch, so it hides the tick without making everything louder. +0 dB is plain pink noise.", "nlo": "Adds low rumble around your thump's pitch.", "xlvl": "Soft random ticks near your tick's pitch, so your real tick gets lost among them. This does most of the hiding.", "xden": "How many rain ticks fall each second. More hides your tick better but sounds busier.", "ulvl": "Soft random low thuds near your thump's pitch, so your real thump blends into a distant rumble.", "uden": "How often the thunder thuds come. Low is occasional far-off rumbles; high becomes continuous rolling thunder."};
+const INFO={"tlvl":"How loud the simulated tick is. Set it to match how loud your real click sounds, then raise Tick Rain on the Sleep tab until the tick disappears.","hlvl":"How loud the simulated thump is. Set it to match how loud your real thump feels, then raise Thump Thunder on the Sleep tab until it disappears.","pitch2": "How high the tick sounds. Match it to what you hear. If you can't hear much above 10–11 kHz, keep it below that.", "ring": "How long the tick hangs in the air after it hits. Short is a crisp tick; long rings like a tiny bell.", "split": "A two-leaflet valve often closes as two tiny clicks a few milliseconds apart, one per leaflet, and the gap changes from beat to beat. Turn this up to hear that split, the quality that can make a valve sound like a wristwatch.", "metal": "Adds a pure ringing tone, like tapping glass. Linger sets how long it rings. Most noticeable at lower pitches or with a longer Linger.", "cshim": "Splits the Ring tone into two slightly mistuned tones, like two coins touching, for a faint metallic shimmer. 0 is a single tone. Needs some Ring to hear it.", "focus": "How tightly the tick is focused on its pitch. Low sounds hazy and scratchy; higher becomes a clean, clear tik. If raising Pitch makes the tick scratchy, try more Clarity instead.", "tpitch": "How deep the thump is. Body thumps sit low, around 50–130 Hz.", "tlen": "How long each thump lasts. Short is a quick tap; long is a heavy, slow thud.", "tsoft": "How the thump starts. Low is a sharp, drum-like hit; high swells in gently, like a fist landing on a pillow.", "bpm": "Sets the speed of the simulated heartbeat only. The masking layers don't depend on your heart rate.", "coff": "When the tick lands relative to the thump. 30 ms after puts it on the thump's peak. Adjust until the two sound like one event.", "nlvl": "A steady bed of soft, even hiss, like distant wind or rain. It covers a little of everything.", "nhi": "Turns the noise up right around your tick's pitch, so it hides the tick without making everything louder. +0 dB is plain pink noise.", "nlo": "Adds low rumble around your thump's pitch.", "xlvl": "Soft random ticks near your tick's pitch, so your real tick gets lost among them. This does most of the hiding.", "xden": "How many rain ticks fall each second. More hides your tick better but sounds busier.", "ulvl": "Soft random low thuds near your thump's pitch, so your real thump blends into a distant rumble.", "uden": "How often the thunder thuds come. Low is occasional far-off rumbles; high becomes continuous rolling thunder."};
 const ctlHtml=d=>`<div class="ctl"><div class="lab"><label for="c-${d.id}">${d.l}</label>${INFO[d.id]?`<button type="button" class="info" aria-label="About ${d.l}" aria-expanded="false" aria-controls="tip-${d.id}">i</button>`:''}<output id="o-${d.id}"></output></div>${INFO[d.id]?`<div class="tip" id="tip-${d.id}" role="note" hidden>${INFO[d.id]}</div>`:''}<input type="range" id="c-${d.id}" min="${d.min}" max="${d.max}" step="1" value="${S[d.id]}"></div>`;
 const groups=[];D.forEach(d=>{if(d.solo)return;if(d.sec)groups.push({t:d.sec,n:d.note||'',tab:d.tab,c:[]});else groups[groups.length-1].c.push(d)});
 
@@ -337,8 +340,25 @@ const ICON={"The Tick": "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d
 const grpHtml=(g,i)=>`<section class="grp" data-g="${i}"><button type="button" class="grp-h" aria-expanded="false" aria-controls="gb-${i}"><span class="gh">${ICON[g.t]||''}${g.t}</span></button><div class="grid" id="gb-${i}" hidden>${g.c.map(ctlHtml).join('')}</div></section>`;
 document.getElementById('gMatch').innerHTML=groups.map((g,i)=>g.tab==='match'?grpHtml(g,i):'').join('');
 document.getElementById('gMask').innerHTML=`<section class="grp"><button type="button" class="grp-h" aria-expanded="false" aria-controls="gb-mix"><span class="gh">${ICON.mix}Adjust Mix</span></button><div class="mix" id="gb-mix" hidden>${groups.filter(g=>g.tab==='mask').map(g=>`<div class="mixsub"><h3 class="subh">${ICON[g.t]||''}${g.t}</h3><div class="grid">${g.c.map(ctlHtml).join('')}</div></div>`).join('')}</div></section>`;
+// ----- Starter sounds: set the tick's sliders to a starting point; nothing is saved separately -----
+const TK=['pitch2','focus','ring','split','metal','cshim'],P2=h=>Math.round(1000*Math.log(h/150)/Math.log(16000/150));
+const SOUNDS=[
+ ['Default',{pitch2:MINE.pitch2,focus:MINE.focus,ring:MINE.ring,split:MINE.split,metal:MINE.metal,cshim:0}],
+ ['Wristwatch',{pitch2:P2(6500),focus:150,ring:1,split:5,metal:15,cshim:0}],
+ ['Pen click',{pitch2:P2(3600),focus:50,ring:2,split:3,metal:0,cshim:0}],
+ ['Fingernail tap',{pitch2:P2(3000),focus:30,ring:1,split:0,metal:0,cshim:0}],
+ ['Turn signal',{pitch2:P2(3400),focus:70,ring:2,split:4,metal:25,cshim:8}],
+ ['Two dimes',{pitch2:P2(5000),focus:200,ring:4,split:5,metal:45,cshim:15}],
+ ['Ice in a glass',{pitch2:P2(5500),focus:180,ring:5,split:4,metal:40,cshim:5}],
+ ['Keys touching',{pitch2:P2(4500),focus:160,ring:8,split:8,metal:60,cshim:35}]];
+document.getElementById('gb-0').insertAdjacentHTML('afterbegin','<div class="ctl full"><div class="lab"><label for="snd">Starter sound</label><button type="button" class="info" aria-label="About Starter sound" aria-expanded="false" aria-controls="tip-snd">i</button></div><div class="tip" id="tip-snd" role="note" hidden>Quick starting points named after everyday clicks. Pick the one closest to your click, then fine-tune with the sliders below. It changes only the tick sliders; your levels, thump, timing and mix stay put.</div><select id="snd" class="sel"><option value="">Choose a starting point…</option>'+SOUNDS.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('')+'</select></div>');
+const sndSel=document.getElementById('snd');
+function markSound(){const i=SOUNDS.findIndex(x=>TK.every(k=>x[1][k]===S[k]));sndSel.value=i>=0?String(i):''}
+sndSel.addEventListener('change',()=>{const v=sndSel.value;if(v==='')return;const o=SOUNDS[+v][1];
+  TK.forEach(k=>{S[k]=o[k];const el=document.getElementById('c-'+k);if(el)el.value=S[k]});update('base');
+  try{document.getElementById('tap').click()}catch(e){}});
 
-const P=()=>({pitch:exp(150,16000,S.pitch2),ring:S.ring/1000,q:S.focus/10,metal:S.metal/100,grit:S.grit/100,tick:Math.pow(S.tlvl/70,2),thump:Math.pow(S.hlvl/70,2)*0.5,dubp:1,tsoft:S.tsoft/1000,coff:S.coff/1000,split:(S.split||0)/1000,ttone:S.ttone/100,tpitch:S.tpitch,tlen:S.tlen/1000,muffle:exp(300,16000,S.muffle),bpm:S.bpm,gap:0,vary:0.02,vol:0.4225,nlvl:Math.pow(S.nlvl/100,2)*0.8,nhi:S.nhi,nlo:S.nlo,nq:S.nq/10,xlvl:Math.pow(S.xlvl/100,2),xden:S.xden,xspr:S.xspr/100,ulvl:Math.pow(S.ulvl/100,2),uden:S.uden/60,uspr:S.uspr/200,adel:S.adel/10000,alvl:S.alvl/100});
+const P=()=>({cshim:(S.cshim||0)/1000,pitch:exp(150,16000,S.pitch2),ring:S.ring/1000,q:S.focus/10,metal:S.metal/100,grit:S.grit/100,tick:Math.pow(S.tlvl/70,2),thump:Math.pow(S.hlvl/70,2)*0.5,dubp:1,tsoft:S.tsoft/1000,coff:S.coff/1000,split:(S.split||0)/1000,ttone:S.ttone/100,tpitch:S.tpitch,tlen:S.tlen/1000,muffle:exp(300,16000,S.muffle),bpm:S.bpm,gap:0,vary:0.02,vol:0.4225,nlvl:Math.pow(S.nlvl/100,2)*0.8,nhi:S.nhi,nlo:S.nlo,nq:S.nq/10,xlvl:Math.pow(S.xlvl/100,2),xden:S.xden,xspr:S.xspr/100,ulvl:Math.pow(S.ulvl/100,2),uden:S.uden/60,uspr:S.uspr/200,adel:S.adel/10000,alvl:S.alvl/100});
 
 let R=Math.random;
 const seeded=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -349,9 +369,10 @@ function click(ctx,dest,t,lvl,p,nb){
   const g=ctx.createGain(),a=lvl*(1-p.metal*0.7)*Math.sqrt(q)*1.4;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.0006);g.gain.setTargetAtTime(0,t+0.0006,p.ring/3);
   s.connect(bp).connect(g).connect(dest);s.start(t);s.stop(t+p.ring*3+0.05);
-  if(p.metal>0){const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.value=Math.min(p.pitch,ctx.sampleRate/2-500);
-    og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(lvl*p.metal*0.6,t+0.0006);og.gain.setTargetAtTime(0,t+0.0006,p.ring/1.5);
-    o.connect(og).connect(dest);o.start(t);o.stop(t+p.ring*5+0.05)}
+  // Ring tone; Shimmer above 0 splits it into two slightly mistuned tones (0 = the original single tone)
+  if(p.metal>0)(p.cshim>0?[[1,0.65],[1+p.cshim,0.55]]:[[1,1]]).forEach(([m,w])=>{const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.value=Math.min(p.pitch*m,ctx.sampleRate/2-500);
+    og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(lvl*p.metal*0.6*w,t+0.0006);og.gain.setTargetAtTime(0,t+0.0006,p.ring/1.5);
+    o.connect(og).connect(dest);o.start(t);o.stop(t+p.ring*5+0.05)})
   if(p.grit>0){// watch-escapement rattle: a few tiny, uneven, broadband strikes right after the main hit
     const n=1+Math.round(p.grit*2);let dt=0;
     for(let i=0;i<n;i++){dt+=0.0018+Math.random()*0.0025;
@@ -606,9 +627,10 @@ const sum=document.getElementById('summary');
 function update(id){
   D.forEach(d=>{if(d.id)document.getElementById('o-'+d.id).textContent=d.f(S[d.id])});
   const p=P();
-  sum.textContent=`My click: pitch ${Math.round(p.pitch)} Hz, linger ${S.ring} ms, split ${S.split||0} ms, clarity ${Math.round(S.focus/10)}, ring ${S.metal}%, tick level ${S.tlvl}%, thump level ${S.hlvl}% at ${S.tpitch} Hz for ${S.tlen} ms, cushioning ${S.tsoft} ms, heart rate ${S.bpm} bpm, click ${D.find(d=>d.id==='coff').f(S.coff)}, pink noise ${S.nlvl}% with +${S.nhi} dB at the tick and +${S.nlo} dB at the thump, tick rain ${S.xlvl}% at ${S.xden} per second, thump thunder ${S.ulvl}% at ${S.uden} per minute.`;
+  sum.textContent=`My click: pitch ${Math.round(p.pitch)} Hz, linger ${S.ring} ms, split ${S.split||0} ms, clarity ${Math.round(S.focus/10)}, ring ${S.metal}%, shimmer ${((S.cshim||0)/10).toFixed(1)}%, tick level ${S.tlvl}%, thump level ${S.hlvl}% at ${S.tpitch} Hz for ${S.tlen} ms, cushioning ${S.tsoft} ms, heart rate ${S.bpm} bpm, click ${D.find(d=>d.id==='coff').f(S.coff)}, pink noise ${S.nlvl}% with +${S.nhi} dB at the tick and +${S.nlo} dB at the thump, tick rain ${S.xlvl}% at ${S.xden} per second, thump thunder ${S.ulvl}% at ${S.uden} per minute.`;
   apply();
   try{localStorage.setItem('valveClick5',JSON.stringify(S))}catch(e){}
+  try{markSound()}catch(e){}
   if(id==='bpm'||id==='init'||id==='base'||id==='import')try{draw()}catch(e){}
   if(!['vol','bpm','nlvl','nhi','nlo','nq','xlvl','xden','xspr','ulvl','uden','uspr'].includes(id)){clearTimeout(drawT);drawT=setTimeout(render,80)}
 }
@@ -627,6 +649,7 @@ const PROF=[ // [section, key, slider id, toUnits, fromUnits]
  ['click','splitMs','split',r=>r,v=>v],
  ['click','ringPct','metal',r=>r,v=>v],
  ['click','clarity','focus',r=>Math.round(r/10),v=>v*10],
+ ['click','ringShimmerPct','cshim',r=>r/10,v=>v*10],
  ['click','tickLevelPct','tlvl',r=>r,v=>v],
  ['click','thumpLevelPct','hlvl',r=>r,v=>v],
  ['click','thumpHz','tpitch',r=>r,v=>v],
@@ -691,7 +714,7 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
-const VERSION='0.9.29',UPDATED='Dec 8, 2026';
+const VERSION='0.9.30',UPDATED='Dec 9, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
 // ----- update check: compare with version.json on the server when opened or brought back to the front -----
 {const upd=document.getElementById('upd');let last=0;
