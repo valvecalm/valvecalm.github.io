@@ -143,6 +143,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
 .hsmore{margin:6px 0 0;font-size:14px}
 .ver{margin-top:22px;font-size:13px;color:var(--mute)}
 .upd{margin:10px 0 4px;padding:10px 14px;border-radius:12px;background:var(--panel);font-size:15px}
+.newsbtns{display:flex;gap:20px;margin-top:4px}.newsbtns .linkbtn{min-height:44px}
 #p-profile .tgs{display:grid;grid-template-columns:1fr 1fr}
 #p-profile .tg{justify-content:flex-start}
 .nw{white-space:nowrap}
@@ -164,6 +165,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
   <h1 class="brand"><svg class="logo" viewBox="0 -12 40 48" aria-hidden="true"><path d="M9 -7.86C11.10 -4.50 11.41 -2.71 9 -1.77C6.58 -2.71 6.90 -4.50 9 -7.86Z M17 -10.88C18.80 -8.00 19.07 -6.47 17 -5.66C14.93 -6.47 15.20 -8.00 17 -10.88Z M25 -6.56C27.10 -3.20 27.41 -1.42 25 -0.47C22.59 -1.42 22.90 -3.20 25 -6.56Z M32.5 -10.08C34.30 -7.20 34.57 -5.67 32.5 -4.86C30.43 -5.67 30.70 -7.20 32.5 -10.08Z" fill="var(--rain)"/><path d="M20 35C8.5 27 3 20 3 13.2 3 8.2 6.9 4.5 11.6 4.5c3.4 0 6.3 1.9 8.4 4.8 2.1-2.9 5-4.8 8.4-4.8 4.7 0 8.6 3.7 8.6 8.7C37 20 31.5 27 20 35Z" fill="var(--red)"/><g fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round"><path d="M20 11.5v17.5" /><path d="M17.4 13.4l5.2 2.6M17.4 18.4l5.2 2.6M17.6 23.4l4.8 2.4" /></g></svg><span>ValveCalm</span></h1>
   <p class="sub">Sleep sounds for mechanical heart valves</p>
 
+  <div id="news" class="upd" role="status" hidden><b id="newsT"></b> <span id="newsB"></span><span class="newsbtns"><button type="button" class="linkbtn" id="newsGo" hidden>Show me</button><button type="button" class="linkbtn" id="newsOk">Got it</button></span></div>
   <div id="upd" class="upd" role="status" hidden>A new version of ValveCalm is ready. <button type="button" class="linkbtn" id="updBtn">Update now</button></div>
 
   <div class="tabs" role="tablist" aria-label="Sections">
@@ -329,6 +331,7 @@ const S={};
 D.forEach(d=>{if(d.id)S[d.id]=d.v});Object.assign(S,FIX);
 let BPM=56;
 const loadObj=o=>{if(o&&'thump' in o&&!('hlvl' in o))o.hlvl=Math.round(70*Math.sqrt(Math.max(0,o.thump)/100));if(o&&'pitch' in o&&!('pitch2' in o))o.pitch2=Math.round(1000*Math.log(exp(150,8000,o.pitch)/150)/Math.log(16000/150));for(const k in o)if(k in S&&Number.isFinite(o[k]))S[k]=o[k]};
+try{window.vcHad=localStorage.getItem('valveClick5')!==null}catch(e){}
 let BASE=MINE;try{const b=JSON.parse(localStorage.getItem('valveBase5')||'null');if(b)BASE=b}catch(e){}
 loadObj(BASE);try{loadObj(JSON.parse(localStorage.getItem('valveClick5')||'{}'))}catch(e){}
 S.grit=0;
@@ -731,6 +734,22 @@ update('init');
 
 const VERSION='0.9.31',UPDATED='Dec 10, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
+// ----- What's new: shown once to people who used an earlier version (not to brand-new users) -----
+// For a future release, add an entry at the top. go = the slider to show for "Show me" (optional).
+const NEWS=[
+ {v:'0.9.31',t:'New: Stereo.',b:'At the bottom of Sleep › Adjust Mix, Width spreads the rain, noise and thunder out to both sides, which can sound more natural and be easier to tune out. Balance puts more of them in one ear. It starts at Mono, so your sound hasn\'t changed.',go:'c-swid'}];
+{const vn=v=>v.split('.').map(Number),newer=(a,b)=>{const x=vn(a),y=vn(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
+ let seen=null;try{seen=localStorage.getItem('vcSeenVer')}catch(e){}
+ const list=(seen||window.vcHad)?NEWS.filter(n=>!seen||newer(n.v,seen)).filter(n=>!newer(n.v,VERSION)):[];
+ const box=document.getElementById('news'),done=()=>{box.hidden=true;try{localStorage.setItem('vcSeenVer',VERSION)}catch(e){}};
+ if(list.length){const n=list[0];document.getElementById('newsT').textContent=n.t;document.getElementById('newsB').textContent=n.b+(list.length>1?' Plus '+(list.length-1)+' more update'+(list.length>2?'s':'')+' since you last opened ValveCalm.':'');box.hidden=false;try{localStorage.setItem('vcSeenVer',VERSION)}catch(e){}
+   const go=document.getElementById('newsGo');if(n.go){go.hidden=false;go.addEventListener('click',()=>{done();const el=document.getElementById(n.go);if(!el)return;
+     const pan=el.closest('[role=tabpanel],.panel'),tab=pan&&document.querySelector('[role=tab][aria-controls="'+pan.id+'"]');if(tab&&tab.getAttribute('aria-selected')!=='true')tab.click();
+     const g=el.closest('[id^=gb-]'),h=g&&document.querySelector('[aria-controls="'+g.id+'"]');if(h&&h.getAttribute('aria-expanded')!=='true')h.click();
+     setTimeout(()=>el.closest('.ctl').scrollIntoView({block:'center',behavior:'smooth'}),150)})}
+   document.getElementById('newsOk').addEventListener('click',done)}
+ else done()}
+
 // ----- update check: compare with version.json on the server when opened or brought back to the front -----
 {const upd=document.getElementById('upd');let last=0;
  const check=async()=>{if(Date.now()-last<60000)return;last=Date.now();
