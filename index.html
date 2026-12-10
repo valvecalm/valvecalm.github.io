@@ -737,7 +737,7 @@ document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATE
 // ----- What's new: shown once to people who used an earlier version (not to brand-new users) -----
 // For a future release, add an entry at the top. go = the slider to show for "Show me" (optional).
 const NEWS=[
- {v:'0.9.31',t:'New: Stereo.',b:'At the bottom of Sleep › Adjust Mix, Width spreads the rain, noise and thunder out to both sides, which can sound more natural and be easier to tune out. It\'s set to 50% wide; slide it all the way left for Mono, the old sound. Balance puts more of them in one ear.',go:'c-swid'}];
+ {v:'0.9.31',t:'New: Stereo.',b:'In Adjust Mix, Width spreads the masking sounds to both sides (slide left for Mono). Balance favors one ear.',go:'c-swid'}];
 {const vn=v=>v.split('.').map(Number),newer=(a,b)=>{const x=vn(a),y=vn(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
  let seen=null;try{seen=localStorage.getItem('vcSeenVer')}catch(e){}
  const list=(seen||window.vcHad)?NEWS.filter(n=>!seen||newer(n.v,seen)).filter(n=>!newer(n.v,VERSION)):[];
