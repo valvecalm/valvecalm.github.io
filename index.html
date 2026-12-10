@@ -738,7 +738,7 @@ document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATE
 // ----- What's new: shown once to people who used an earlier version (not to brand-new users) -----
 // For a future release, add an entry at the top. go = the slider to show for "Take me there" (optional).
 const NEWS=[
- {v:'0.9.32',t:'New:',b:'Adjust Mix now has a section for each sound.'},
+ {v:'0.9.32',t:'New:',b:'Adjust Mix now has stereo settings.',go:'c-swid'},
  {v:'0.9.31',t:'New:',b:'Adjust Mix now has stereo settings.',go:'c-swid'}];
 {const vn=v=>v.split('.').map(Number),newer=(a,b)=>{const x=vn(a),y=vn(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
  let seen=null;try{seen=localStorage.getItem('vcSeenVer')}catch(e){}
