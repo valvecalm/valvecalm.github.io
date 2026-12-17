@@ -467,7 +467,9 @@ function texTick(t,p){
   const g=ctx.createGain(),a=p.xlvl*2.5*Math.pow(Math.random(),1.5),d=0.0015+Math.random()*0.003;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.0005);g.gain.setTargetAtTime(0,t+0.0005,d);
   s.connect(bp).connect(g).connect(spot(mbus,p.swid));s.start(t,Math.random()*0.3);s.stop(t+d*6+0.02)}
-function texSched(){const p=P();if(nextTex<ctx.currentTime-0.5)nextTex=ctx.currentTime+0.05;while(nextTex<ctx.currentTime+ahead(0.2)){texTick(nextTex,p);nextTex+=-Math.log(1-Math.random())/p.xden}}
+// Drops are planned half a second ahead. If the phone stalls the page, drops that are already late are skipped
+// rather than all played at once, which used to bunch them into an occasional beat.
+function texSched(){const p=P(),now=ctx.currentTime,gap=()=>-Math.log(1-Math.random())/p.xden;while(nextTex<now+0.01)nextTex+=gap();while(nextTex<now+ahead(0.5)){texTick(nextTex,p);nextTex+=gap()}}
 function setTex(on){texOn=on;texBtn.setAttribute('aria-pressed',on);keepAlive();
   if(!ensure())return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});clearInterval(texTimer);
   if(on){nextTex=ctx.currentTime+0.05;texTimer=setInterval(texSched,40);texSched();wake()}}
@@ -733,11 +735,12 @@ copyBtn.addEventListener('click',()=>{const done=()=>{copyBtn.textContent='Copie
 update('init');
 }
 
-const VERSION='0.9.32',UPDATED='Dec 10, 2026';
+const VERSION='0.9.33',UPDATED='Dec 17, 2026';
 document.getElementById('verNum').textContent=VERSION+' Beta · Updated '+UPDATED;
 // ----- What's new: shown once to people who used an earlier version (not to brand-new users) -----
 // For a future release, add an entry at the top. go = the slider to show for "Take me there" (optional).
 const NEWS=[
+ {v:'0.9.33',t:'Fixed:',b:'Tick Rain no longer bunches into an occasional beat.'},
  {v:'0.9.32',t:'New:',b:'Adjust Mix now has stereo settings.',go:'c-swid'},
  {v:'0.9.31',t:'New:',b:'Adjust Mix now has stereo settings.',go:'c-swid'}];
 {const vn=v=>v.split('.').map(Number),newer=(a,b)=>{const x=vn(a),y=vn(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
